@@ -15,7 +15,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ServicioExtraServiceImpl implements ServicioExtraService {
 
-    private static final Set<String> CATEGORIAS = Set.of("ALIMENTOS", "TOURS", "LAVANDERIA", "TRASLADOS", "OTROS");
+    private static final Set<String> CATEGORIAS = Set.of("ALIMENTOS", "MINIBAR", "TOURS", "LAVANDERIA", "TRASLADOS", "OTROS");
 
     private final ServicioExtraRepository repository;
 

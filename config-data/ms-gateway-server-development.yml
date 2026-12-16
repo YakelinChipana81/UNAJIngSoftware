@@ -85,3 +85,7 @@ spring:
               uri: lb://ms-pago-service
               predicates:
                 - Path=/pago/**
+            - id: ms-inventario-hotel-service
+              uri: lb://ms-inventario-hotel-service
+              predicates:
+                - Path=/insumo/**

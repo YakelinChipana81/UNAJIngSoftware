@@ -17,4 +17,6 @@ public class ServicioExtra {
     private String categoria;
     private Double precio;
     private Boolean activo;
+    /** Si no es null, cada unidad vendida descuenta 1 de este insumo en ms-inventario-hotel-service. */
+    private Integer insumoId;
 }

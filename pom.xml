@@ -25,5 +25,6 @@
         <module>hotel/ms-reserva-service</module>
         <module>hotel/ms-consumo-service</module>
         <module>hotel/ms-pago-service</module>
+        <module>hotel/ms-inventario-hotel-service</module>
     </modules>
 </project>
