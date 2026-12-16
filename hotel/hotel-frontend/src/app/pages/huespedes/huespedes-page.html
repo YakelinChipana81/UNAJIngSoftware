@@ -1,0 +1,88 @@
+<div class="pagina-cab">
+  <div>
+    <h1>Huéspedes</h1>
+    <p>Personas registradas en el hotel.</p>
+  </div>
+  <div class="acciones">
+    <div class="resumen">
+      <span class="etiqueta"><app-icon name="users" [size]="14" /> {{ huespedes().length }} registrados</span>
+      <span class="etiqueta"><app-icon name="map" [size]="14" /> {{ extranjeros() }} con pasaporte</span>
+    </div>
+    <button class="btn btn-primario" (click)="nuevo()"><app-icon name="user-plus" [size]="16" /> Nuevo huésped</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="barra-herramientas">
+    <label class="buscador">
+      <app-icon name="search" [size]="16" />
+      <input placeholder="Buscar por nombre, documento, procedencia o correo…" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    </label>
+    <span class="tenue" style="align-self: center">{{ filtrados().length }} resultado{{ filtrados().length === 1 ? '' : 's' }}</span>
+  </div>
+  <div class="tabla-wrap">
+    <table>
+      <thead>
+        <tr><th>Huésped</th><th>Documento</th><th>Contacto</th><th>Procedencia</th><th></th></tr>
+      </thead>
+      <tbody>
+        @if (!cargado()) {
+          @for (i of [1, 2, 3]; track i) {
+            <tr><td colspan="5"><div class="esqueleto" style="height: 38px"></div></td></tr>
+          }
+        }
+        @for (h of filtrados(); track h.id) {
+          <tr class="aparece">
+            <td>
+              <div class="persona">
+                <span class="avatar" [style.background]="colorAvatar(h.nombres + h.apellidos)">{{ iniciales(h.nombres + ' ' + h.apellidos) }}</span>
+                <div><strong>{{ h.nombres }} {{ h.apellidos }}</strong></div>
+              </div>
+            </td>
+            <td><span class="etiqueta"><app-icon name="id" [size]="13" /> {{ h.documento }}</span></td>
+            <td>
+              <div class="contacto">
+                @if (h.telefono) { <span><app-icon name="phone" [size]="13" /> {{ h.telefono }}</span> }
+                @if (h.email) { <span><app-icon name="mail" [size]="13" /> {{ h.email }}</span> }
+                @if (!h.telefono && !h.email) { <span class="tenue">—</span> }
+              </div>
+            </td>
+            <td>
+              @if (h.procedencia) { <span class="contacto"><span><app-icon name="pin" [size]="13" /> {{ h.procedencia }}</span></span> }
+              @else { <span class="tenue">—</span> }
+            </td>
+            <td>
+              <div class="fila-acciones">
+                <button class="btn-icono" title="Editar" (click)="editar(h)"><app-icon name="edit" [size]="16" /></button>
+                <button class="btn-icono peligro" title="Eliminar" (click)="eliminar(h)"><app-icon name="trash" [size]="16" /></button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (cargado() && filtrados().length === 0) {
+    <div class="vacio">
+      <div class="vacio-icono"><app-icon name="users" [size]="28" /></div>
+      <h3>No se encontraron huéspedes</h3>
+      <p>Registre uno nuevo con el botón de arriba.</p>
+    </div>
+  }
+</div>
+
+<app-modal [abierto]="modal()" [titulo]="editId() ? 'Editar huésped' : 'Nuevo huésped'"
+           subtitulo="Los datos se usan en la reserva y el comprobante" (cerrar)="modal.set(false)">
+  <form id="formHuesped" class="form-grid" (ngSubmit)="guardar()">
+    <label class="campo"><span>Documento (DNI / pasaporte)</span><input name="doc" [(ngModel)]="form.documento" required></label>
+    <label class="campo"><span>Procedencia</span><input name="proc" [(ngModel)]="form.procedencia" placeholder="Ciudad o país"></label>
+    <label class="campo"><span>Nombres</span><input name="nom" [(ngModel)]="form.nombres" required></label>
+    <label class="campo"><span>Apellidos</span><input name="ape" [(ngModel)]="form.apellidos" required></label>
+    <label class="campo"><span>Teléfono</span><input name="tel" [(ngModel)]="form.telefono"></label>
+    <label class="campo"><span>Correo</span><input name="mail" type="email" [(ngModel)]="form.email"></label>
+  </form>
+  <ng-container pie>
+    <button class="btn btn-claro" (click)="modal.set(false)">Cancelar</button>
+    <button class="btn btn-primario" type="submit" form="formHuesped"><app-icon name="check" [size]="16" /> Guardar</button>
+  </ng-container>
+</app-modal>

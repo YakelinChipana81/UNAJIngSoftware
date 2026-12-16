@@ -1,0 +1,98 @@
+<div class="shell" [class.menu-abierto]="menuAbierto()">
+  <aside class="sidebar">
+    <a class="marca" routerLink="/inicio">
+      <span class="logo"><app-icon name="hotel" [size]="22" /></span>
+      <span>
+        <strong>Hotel Titicaca</strong>
+        <small>Recepción · Puno</small>
+      </span>
+    </a>
+
+    <nav class="nav">
+      <span class="nav-titulo">Menú</span>
+      @for (item of menu; track item.ruta) {
+        <a [routerLink]="item.ruta" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: item.ruta === '/reservas' }"
+           (click)="menuAbierto.set(false)">
+          <app-icon [name]="item.icono" />
+          <span>{{ item.texto }}</span>
+        </a>
+      }
+    </nav>
+
+    <a class="cta-lateral" routerLink="/reservas/nueva" (click)="menuAbierto.set(false)">
+      <app-icon name="calendar-plus" />
+      <span>Nueva reserva</span>
+    </a>
+
+    <div class="sidebar-pie">
+      <span class="punto-vivo"></span>
+      <span>Gateway · localhost:8080</span>
+    </div>
+  </aside>
+
+  <div class="velo" (click)="menuAbierto.set(false)"></div>
+
+  <div class="principal">
+    <header class="topbar">
+      <button type="button" class="btn-icono solo-movil" (click)="menuAbierto.set(!menuAbierto())" aria-label="Menú">
+        <app-icon name="menu" />
+      </button>
+      <div class="fecha-hoy">
+        <app-icon name="clock" [size]="16" />
+        <span>{{ ahora() | date: "EEEE d 'de' MMMM · HH:mm" }}</span>
+      </div>
+      <div class="topbar-derecha">
+        <a routerLink="/reservas/nueva" class="btn btn-primario solo-escritorio">
+          <app-icon name="plus" [size]="16" /> Nueva reserva
+        </a>
+        <div class="usuario">
+          <span class="avatar" style="background:#0e7490">RC</span>
+          <span class="solo-escritorio">
+            <strong>Recepción</strong>
+            <small>Turno {{ turno() }}</small>
+          </span>
+        </div>
+      </div>
+      @if (loading.cargando()) {
+        <div class="barra-carga"></div>
+      }
+    </header>
+
+    <main class="contenido">
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<div class="toasts" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="toast" [class]="'toast ' + t.tipo" (click)="toast.cerrar(t.id)">
+      <span class="toast-icono">
+        <app-icon [name]="t.tipo === 'exito' ? 'check-circle' : t.tipo === 'error' ? 'alert' : 'info'" [size]="20" />
+      </span>
+      <div>
+        <strong>{{ t.titulo }}</strong>
+        @if (t.mensaje) {
+          <p>{{ t.mensaje }}</p>
+        }
+      </div>
+    </div>
+  }
+</div>
+
+@if (confirm.actual(); as c) {
+  <div class="modal-fondo" (click)="confirm.responder(false)">
+    <div class="modal modal-confirm" (click)="$event.stopPropagation()" role="alertdialog">
+      <div class="confirm-icono" [class.peligro]="c.peligro">
+        <app-icon [name]="c.peligro ? 'alert' : 'info'" [size]="26" />
+      </div>
+      <h3>{{ c.titulo }}</h3>
+      <p>{{ c.mensaje }}</p>
+      <div class="confirm-acciones">
+        <button type="button" class="btn btn-claro" (click)="confirm.responder(false)">Volver</button>
+        <button type="button" class="btn" [class.btn-peligro]="c.peligro" [class.btn-primario]="!c.peligro"
+                (click)="confirm.responder(true)">{{ c.aceptar ?? 'Aceptar' }}</button>
+      </div>
+    </div>
+  </div>
+}

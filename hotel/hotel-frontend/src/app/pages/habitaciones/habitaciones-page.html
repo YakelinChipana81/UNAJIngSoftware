@@ -1,0 +1,161 @@
+<div class="pagina-cab">
+  <div>
+    <h1>Habitaciones</h1>
+    <p>Controla el estado de cada habitación y las tarifas por tipo.</p>
+  </div>
+  <div class="acciones">
+    <div class="filtros">
+      <button class="filtro" [class.activo]="vista() === 'habitaciones'" (click)="vista.set('habitaciones')"><app-icon name="bed" [size]="16" /> Habitaciones</button>
+      <button class="filtro" [class.activo]="vista() === 'tipos'" (click)="vista.set('tipos')"><app-icon name="tag" [size]="16" /> Tipos y tarifas</button>
+    </div>
+  </div>
+</div>
+
+@if (vista() === 'habitaciones') {
+  <div class="barra-herramientas">
+    <div class="filtros">
+      <button class="filtro" [class.activo]="filtro() === 'TODAS'" (click)="filtro.set('TODAS')">Todas <span class="num">{{ conteo()['TODAS'] }}</span></button>
+      @for (e of estados; track e.valor) {
+        <button class="filtro" [class.activo]="filtro() === e.valor" (click)="filtro.set(e.valor)">
+          <app-icon [name]="e.icono" [size]="14" /> {{ e.texto }} <span class="num">{{ conteo()[e.valor] ?? 0 }}</span>
+        </button>
+      }
+    </div>
+    <div class="acciones">
+      <label class="buscador">
+        <app-icon name="search" [size]="16" />
+        <input placeholder="Buscar número o tipo…" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+      </label>
+      <button class="btn btn-primario" (click)="nuevaHab()"><app-icon name="plus" [size]="16" /> Habitación</button>
+    </div>
+  </div>
+
+  <div class="cuadricula">
+    @if (!cargado()) {
+      @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+        <div class="esqueleto" style="height: 230px; border-radius: 14px"></div>
+      }
+    }
+    @for (h of filtradas(); track h.id) {
+      <div class="card hab aparece">
+        <div class="hab-franja" [class]="'hab-franja ' + h.estado.toLowerCase()"></div>
+        <div class="hab-cuerpo">
+          <div class="hab-top">
+            <div class="hab-num">{{ h.numero }}<small>Piso {{ h.piso }}</small></div>
+            <span class="badge" [class]="'badge ' + h.estado.toLowerCase()">{{ h.estado | titlecase }}</span>
+          </div>
+          <div class="hab-tipo">{{ h.tipo.nombre }}</div>
+          <div class="hab-datos">
+            <span><app-icon name="users" [size]="14" /> {{ h.tipo.capacidad }} persona{{ h.tipo.capacidad > 1 ? 's' : '' }}</span>
+          </div>
+          <div class="hab-precio-fila">
+            <div class="hab-precio">S/ {{ h.tipo.precioNoche | number: '1.2-2' }} <small>/ noche</small></div>
+            <div class="hab-herr">
+              <button class="btn-icono" (click)="editarHab(h)" title="Editar"><app-icon name="edit" [size]="15" /></button>
+              @if (h.estado !== 'OCUPADA') {
+                <button class="btn-icono peligro" (click)="eliminarHab(h)" title="Eliminar"><app-icon name="trash" [size]="15" /></button>
+              }
+            </div>
+          </div>
+        </div>
+        <div class="hab-pie">
+          @switch (h.estado) {
+            @case ('LIMPIEZA') {
+              <button class="btn btn-exito btn-sm" (click)="cambiarEstado(h, 'DISPONIBLE')"><app-icon name="check" [size]="14" /> Lista</button>
+            }
+            @case ('MANTENIMIENTO') {
+              <button class="btn btn-exito btn-sm" (click)="cambiarEstado(h, 'DISPONIBLE')"><app-icon name="check" [size]="14" /> Habilitar</button>
+            }
+            @case ('DISPONIBLE') {
+              <button class="btn btn-claro btn-sm" (click)="cambiarEstado(h, 'LIMPIEZA')"><app-icon name="sparkles" [size]="14" /> Limpieza</button>
+              <button class="btn btn-claro btn-sm" (click)="cambiarEstado(h, 'MANTENIMIENTO')"><app-icon name="wrench" [size]="14" /> Mant.</button>
+            }
+            @case ('OCUPADA') {
+              <span class="tenue" style="flex: 1; font-size: 13px; text-align: center; padding: 6px 0"><app-icon name="user" [size]="13" /> Con huésped hasta el check-out</span>
+            }
+          }
+        </div>
+      </div>
+    }
+  </div>
+  @if (cargado() && filtradas().length === 0) {
+    <div class="card vacio">
+      <div class="vacio-icono"><app-icon name="bed" [size]="28" /></div>
+      <h3>No hay habitaciones con ese filtro</h3>
+      <p>Pruebe con otro estado o limpie la búsqueda.</p>
+    </div>
+  }
+} @else {
+  <div class="barra-herramientas">
+    <p class="tenue">La tarifa por noche se usa al crear cada reserva.</p>
+    <button class="btn btn-primario" (click)="nuevoTipo()"><app-icon name="plus" [size]="16" /> Tipo de habitación</button>
+  </div>
+  <div class="tipos">
+    @for (t of tipos(); track t.id) {
+      <div class="card tipo aparece">
+        <div class="tipo-cab">
+          <h3>{{ t.nombre }}</h3>
+          <span class="etiqueta"><app-icon name="bed" [size]="13" /> {{ habitacionesDeTipo(t) }} hab.</span>
+        </div>
+        <p>{{ t.descripcion || 'Sin descripción' }}</p>
+        <div class="hab-datos"><span><app-icon name="users" [size]="14" /> Hasta {{ t.capacidad }} persona{{ t.capacidad > 1 ? 's' : '' }}</span></div>
+        <div class="tipo-precio">S/ {{ t.precioNoche | number: '1.2-2' }} <small>por noche</small></div>
+        <div class="acciones">
+          <button class="btn btn-claro btn-sm" (click)="editarTipo(t)"><app-icon name="edit" [size]="14" /> Editar</button>
+          <button class="btn btn-claro btn-sm" (click)="eliminarTipo(t)"><app-icon name="trash" [size]="14" /> Eliminar</button>
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<app-modal [abierto]="modalHab()" [titulo]="editHabId() ? 'Editar habitación' : 'Nueva habitación'"
+           subtitulo="Se crea como disponible" (cerrar)="modalHab.set(false)">
+  <form id="formHab" class="form-grid" (ngSubmit)="guardarHab()">
+    <label class="campo">
+      <span>Número</span>
+      <input name="numero" [(ngModel)]="formHab.numero" required placeholder="Ej. 105">
+    </label>
+    <label class="campo">
+      <span>Piso</span>
+      <input name="piso" type="number" min="1" [(ngModel)]="formHab.piso" required>
+    </label>
+    <label class="campo completo">
+      <span>Tipo de habitación</span>
+      <select name="tipo" [(ngModel)]="formHab.tipoId" required>
+        @for (t of tipos(); track t.id) {
+          <option [ngValue]="t.id">{{ t.nombre }} — S/ {{ t.precioNoche }} / noche</option>
+        }
+      </select>
+    </label>
+  </form>
+  <ng-container pie>
+    <button class="btn btn-claro" (click)="modalHab.set(false)">Cancelar</button>
+    <button class="btn btn-primario" type="submit" form="formHab"><app-icon name="check" [size]="16" /> Guardar</button>
+  </ng-container>
+</app-modal>
+
+<app-modal [abierto]="modalTipo()" [titulo]="editTipoId() ? 'Editar tipo y tarifa' : 'Nuevo tipo de habitación'" (cerrar)="modalTipo.set(false)">
+  <form id="formTipo" class="form-grid" (ngSubmit)="guardarTipo()">
+    <label class="campo completo">
+      <span>Nombre</span>
+      <input name="nombre" [(ngModel)]="formTipo.nombre" required placeholder="Ej. Suite familiar">
+    </label>
+    <label class="campo completo">
+      <span>Descripción</span>
+      <textarea name="descripcion" [(ngModel)]="formTipo.descripcion" placeholder="Camas, vista, comodidades…"></textarea>
+    </label>
+    <label class="campo">
+      <span>Capacidad (personas)</span>
+      <input name="capacidad" type="number" min="1" [(ngModel)]="formTipo.capacidad" required>
+    </label>
+    <label class="campo">
+      <span>Tarifa por noche (S/)</span>
+      <input name="precio" type="number" min="1" step="0.5" [(ngModel)]="formTipo.precioNoche" required>
+    </label>
+  </form>
+  <ng-container pie>
+    <button class="btn btn-claro" (click)="modalTipo.set(false)">Cancelar</button>
+    <button class="btn btn-primario" type="submit" form="formTipo"><app-icon name="check" [size]="16" /> Guardar</button>
+  </ng-container>
+</app-modal>

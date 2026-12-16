@@ -1,0 +1,200 @@
+<section class="hero aparece">
+  <div>
+    <h1>{{ saludo }} 👋</h1>
+    <p>Así está el hotel hoy. Registra llegadas, salidas y consumos desde aquí.</p>
+  </div>
+  <div class="acciones">
+    <button class="btn btn-claro" (click)="cargar()"><app-icon name="refresh" [size]="16" /> Actualizar</button>
+    <a routerLink="/reservas/nueva" class="btn btn-oro"><app-icon name="calendar-plus" [size]="16" /> Nueva reserva</a>
+  </div>
+</section>
+
+<section class="grid grid-kpi" style="margin-bottom: 22px">
+  <div class="card kpi aparece">
+    <div class="anillo" [style.--p]="ocupacion()" [attr.data-v]="ocupacion() + '%'"></div>
+    <div>
+      <span>Ocupación</span>
+      <strong>{{ conteo().OCUPADA }} / {{ habitaciones().length }}</strong>
+      <small>habitaciones ocupadas</small>
+    </div>
+  </div>
+  <div class="card kpi aparece" style="animation-delay: .05s">
+    <div class="kpi-icono disponible"><app-icon name="bed" [size]="22" /></div>
+    <div>
+      <span>Disponibles</span>
+      <strong>{{ conteo().DISPONIBLE }}</strong>
+      <small>{{ conteo().LIMPIEZA }} en limpieza</small>
+    </div>
+  </div>
+  <div class="card kpi aparece" style="animation-delay: .1s">
+    <div class="kpi-icono hospedado"><app-icon name="users" [size]="22" /></div>
+    <div>
+      <span>Huéspedes en casa</span>
+      <strong>{{ hospedados().length }}</strong>
+      <small>{{ llegadas().length }} llegadas pendientes</small>
+    </div>
+  </div>
+  <div class="card kpi aparece" style="animation-delay: .15s">
+    <div class="kpi-icono" style="background: var(--oro-suave); color: var(--ambar)"><app-icon name="wallet" [size]="22" /></div>
+    <div>
+      <span>Ingresos de hoy</span>
+      <strong>S/ {{ (resumenPago()?.totalHoy ?? 0) | number: '1.2-2' }}</strong>
+      <small>{{ resumenPago()?.cantidadHoy ?? 0 }} pagos registrados</small>
+    </div>
+  </div>
+</section>
+
+<section class="grid grid-2" style="margin-bottom: 22px">
+  <div class="card aparece">
+    <div class="card-cab">
+      <div>
+        <h2><app-icon name="layers" /> Mapa de habitaciones</h2>
+        <p>Estado en tiempo real de cada habitación</p>
+      </div>
+      <a routerLink="/habitaciones" class="btn btn-claro btn-sm">Gestionar <app-icon name="arrow-right" [size]="14" /></a>
+    </div>
+    <div class="card-cuerpo">
+      <div class="leyenda" style="margin-bottom: 8px">
+        <span><i style="background: var(--verde)"></i> Disponible</span>
+        <span><i style="background: var(--rojo)"></i> Ocupada</span>
+        <span><i style="background: var(--ambar)"></i> Limpieza</span>
+        <span><i style="background: var(--gris)"></i> Mantenimiento</span>
+      </div>
+      @if (!cargado()) {
+        @for (i of [1, 2, 3]; track i) {
+          <div class="esqueleto" style="height: 74px; margin: 12px 0"></div>
+        }
+      }
+      @for (p of pisos(); track p.piso) {
+        <div class="piso">
+          <div class="piso-num">Piso {{ p.piso }}</div>
+          <div class="cuartos">
+            @for (h of p.habs; track h.id) {
+              <a class="cuarto" [class]="'cuarto ' + h.estado.toLowerCase()" routerLink="/habitaciones" [title]="h.tipo.nombre">
+                <strong>{{ h.numero }}</strong>
+                <small>{{ h.tipo.nombre }}</small>
+                @if (huespedEn(h); as r) {
+                  <small>👤 {{ r.huespedNombre }}</small>
+                } @else {
+                  <small>{{ h.estado === 'DISPONIBLE' ? 'Libre' : (h.estado | titlecase) }}</small>
+                }
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="card aparece" style="animation-delay: .08s">
+    <div class="card-cab">
+      <div>
+        <h2><app-icon name="clock" /> Movimiento del día</h2>
+        <p>{{ hoy | date: "EEEE d 'de' MMMM" }}</p>
+      </div>
+    </div>
+    <div class="card-cuerpo">
+      <div class="seccion-titulo">Llegadas pendientes ({{ llegadas().length }})</div>
+      <div class="lista">
+        @for (r of llegadas(); track r.id) {
+          <div class="item">
+            <div class="persona">
+              <span class="avatar" [style.background]="colorAvatar(r.huespedNombre)">{{ iniciales(r.huespedNombre) }}</span>
+              <div>
+                <strong>{{ r.huespedNombre }}</strong>
+                <small>Hab. {{ r.habitacionNumero }} · {{ r.noches }} noche{{ r.noches > 1 ? 's' : '' }}</small>
+              </div>
+            </div>
+            <button class="btn btn-exito btn-sm" (click)="checkin(r)"><app-icon name="login" [size]="14" /> Check-in</button>
+          </div>
+        } @empty {
+          <div class="mini-vacio">No hay llegadas pendientes 🎉</div>
+        }
+      </div>
+
+      <div class="seccion-titulo">Salidas de hoy ({{ salidas().length }})</div>
+      <div class="lista">
+        @for (r of salidas(); track r.id) {
+          <div class="item">
+            <div class="persona">
+              <span class="avatar" [style.background]="colorAvatar(r.huespedNombre)">{{ iniciales(r.huespedNombre) }}</span>
+              <div>
+                <strong>{{ r.huespedNombre }}</strong>
+                <small>Hab. {{ r.habitacionNumero }} · salida {{ r.fechaSalida | date: 'd MMM' }}</small>
+              </div>
+            </div>
+            <button class="btn btn-oro btn-sm" (click)="checkout(r)"><app-icon name="logout" [size]="14" /> Check-out</button>
+          </div>
+        } @empty {
+          <div class="mini-vacio">Nadie se retira hoy</div>
+        }
+      </div>
+
+      @if (proximas().length) {
+        <div class="seccion-titulo">Próximas llegadas</div>
+        <div class="lista">
+          @for (r of proximas(); track r.id) {
+            <div class="item">
+              <div class="persona">
+                <span class="avatar" [style.background]="colorAvatar(r.huespedNombre)">{{ iniciales(r.huespedNombre) }}</span>
+                <div>
+                  <strong>{{ r.huespedNombre }}</strong>
+                  <small>{{ r.fechaIngreso | date: "EEE d 'de' MMM" }} · Hab. {{ r.habitacionNumero }}</small>
+                </div>
+              </div>
+              <span class="badge reservada">Reservada</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="grid grid-2">
+  <div class="card aparece">
+    <div class="card-cab">
+      <div>
+        <h2><app-icon name="chart" /> Ingresos de los últimos 7 días</h2>
+        <p>Adelantos y pagos de estadía</p>
+      </div>
+      <a routerLink="/pagos" class="btn btn-claro btn-sm">Ver pagos <app-icon name="arrow-right" [size]="14" /></a>
+    </div>
+    <div class="card-cuerpo">
+      <div class="barras">
+        @for (d of resumenPago()?.ultimos7Dias ?? []; track d.fecha) {
+          <div class="barra" [class.hoy]="d.fecha === hoy">
+            <span class="valor">{{ d.total > 0 ? ('S/ ' + (d.total | number: '1.0-0')) : '' }}</span>
+            <div class="col" [style.height.%]="(d.total * 85) / maxDia()"></div>
+            <span class="dia">{{ d.fecha === hoy ? 'Hoy' : (d.fecha | date: 'EEE') }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="card aparece" style="animation-delay: .08s">
+    <div class="card-cab">
+      <div>
+        <h2><app-icon name="wallet" /> Por método de pago</h2>
+        <p>Acumulado</p>
+      </div>
+    </div>
+    <div class="card-cuerpo">
+      @for (m of metodos(); track m.valor) {
+        <div class="metodo">
+          <span class="metodo-icono"><app-icon [name]="m.icono" [size]="16" /></span>
+          <div>
+            <strong>{{ m.texto }}</strong>
+            <div class="progreso"><div [style.width.%]="m.pct"></div></div>
+          </div>
+          <span class="dinero">S/ {{ m.monto | number: '1.2-2' }}</span>
+        </div>
+      }
+      <div class="total-general">
+        <span class="tenue">Total cobrado</span>
+        <strong>S/ {{ (resumenPago()?.totalGeneral ?? 0) | number: '1.2-2' }}</strong>
+      </div>
+    </div>
+  </div>
+</section>

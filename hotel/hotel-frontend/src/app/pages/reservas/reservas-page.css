@@ -1,0 +1,21 @@
+.barra-herramientas { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-bottom: 1px solid var(--borde); }
+.codigo { font-weight: 800; color: var(--lago-800); font-size: 13px; white-space: nowrap; }
+.fechas { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.fechas .icono { color: var(--tenue); }
+.hab-chip { display: inline-flex; flex-direction: column; padding: 4px 10px; border-radius: 10px; background: var(--primario-suave); color: var(--lago-800); }
+.hab-chip strong { font-size: 15px; line-height: 1.2; }
+.hab-chip small { font-size: 11px; opacity: .8; }
+.cobro { min-width: 130px; }
+.fila-acciones { display: flex; gap: 6px; justify-content: flex-end; }
+.hoy-tag { background: var(--oro-suave); color: var(--ambar); padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-left: 4px; }
+
+.cuenta-cab { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 14px; background: #f8fafc; margin-bottom: 16px; }
+.cuenta-cab .persona { flex: 1; }
+.lineas { display: grid; gap: 2px; margin-bottom: 14px; }
+.linea { display: flex; justify-content: space-between; gap: 12px; padding: 9px 2px; border-bottom: 1px dashed var(--borde); }
+.linea span { color: var(--texto-2); }
+.linea.sub { padding-left: 14px; font-size: 13px; }
+.totales { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: var(--primario-suave); margin-bottom: 18px; }
+.totales div { display: flex; justify-content: space-between; }
+.totales .saldo { font-size: 20px; font-weight: 800; color: var(--lago-800); padding-top: 6px; border-top: 1px solid rgba(14, 116, 144, .2); }
+.pagado-ok { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--verde-suave); color: var(--verde); font-weight: 600; margin-bottom: 10px; }

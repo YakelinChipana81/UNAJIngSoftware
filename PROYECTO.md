@@ -1,5 +1,7 @@
 # Proyecto: Bodega con microservicios (Compras y Ventas)
 
+> Este es el **ejemplo del docente**. La app propia del grupo es **Hotel Titicaca**: ver [hotel/README.md](hotel/README.md).
+
 Sistema de una bodega hecho con los microservicios de las guías 1 a 4 (Config Server, Eureka,
 Gateway, OpenFeign + Resilience4j, CORS y Angular con interceptors). Tiene **dos transacciones**:
 **Compra** y **Venta**, que coordinan 5 microservicios de negocio y uno más de clientes y proveedores.

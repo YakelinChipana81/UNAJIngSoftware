@@ -1,0 +1,31 @@
+.barra-herramientas { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.cuadricula { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.hab { padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+.hab:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(15, 23, 42, .1); }
+.hab-franja { height: 6px; }
+.hab-franja.disponible { background: var(--verde); }
+.hab-franja.ocupada { background: var(--rojo); }
+.hab-franja.limpieza { background: var(--ambar); }
+.hab-franja.mantenimiento { background: var(--gris); }
+.hab-cuerpo { padding: 16px 18px; flex: 1; }
+.hab-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.hab-num { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.hab-num small { display: block; font-size: 12px; font-weight: 600; color: var(--tenue); letter-spacing: 0; margin-top: 4px; }
+.hab-tipo { margin-top: 12px; font-weight: 700; }
+.hab-datos { display: flex; gap: 12px; color: var(--texto-2); font-size: 13px; margin-top: 6px; flex-wrap: wrap; }
+.hab-datos span { display: inline-flex; align-items: center; gap: 5px; }
+.hab-precio-fila { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+.hab-herr { display: flex; gap: 6px; opacity: .55; transition: opacity .15s; }
+.hab:hover .hab-herr { opacity: 1; }
+.hab-herr .btn-icono { width: 32px; height: 32px; }
+.hab-precio { font-size: 18px; font-weight: 800; color: var(--primario); }
+.hab-precio small { font-size: 12px; color: var(--tenue); font-weight: 500; }
+.hab-pie { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid #f1f5f9; background: #fafbfc; min-height: 58px; align-items: center; }
+.hab-pie .btn { flex: 1; }
+.tipos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.tipo { padding: 20px; display: grid; gap: 10px; }
+.tipo-cab { display: flex; justify-content: space-between; align-items: center; }
+.tipo h3 { font-size: 18px; font-weight: 800; }
+.tipo p { color: var(--texto-2); min-height: 40px; }
+.tipo-precio { font-size: 26px; font-weight: 800; color: var(--primario); }
+.tipo-precio small { font-size: 13px; color: var(--tenue); font-weight: 500; }

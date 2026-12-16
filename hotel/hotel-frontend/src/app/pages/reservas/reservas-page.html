@@ -1,0 +1,172 @@
+<div class="pagina-cab">
+  <div>
+    <h1>Reservas</h1>
+    <p>Llegadas, huéspedes en casa y cuentas por cerrar.</p>
+  </div>
+  <a routerLink="/reservas/nueva" class="btn btn-primario"><app-icon name="calendar-plus" [size]="16" /> Nueva reserva</a>
+</div>
+
+<div class="card">
+  <div class="barra-herramientas">
+    <div class="filtros">
+      @for (f of filtros; track f.valor) {
+        <button class="filtro" [class.activo]="filtro() === f.valor" (click)="filtro.set(f.valor)">
+          {{ f.texto }} <span class="num">{{ conteo()[f.valor] ?? 0 }}</span>
+        </button>
+      }
+    </div>
+    <label class="buscador">
+      <app-icon name="search" [size]="16" />
+      <input placeholder="Código, huésped, DNI o habitación…" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    </label>
+  </div>
+
+  <div class="tabla-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Reserva</th>
+          <th>Huésped</th>
+          <th>Habitación</th>
+          <th>Estadía</th>
+          <th>Pagado</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (!cargado()) {
+          @for (i of [1, 2, 3, 4]; track i) {
+            <tr><td colspan="7"><div class="esqueleto" style="height: 38px"></div></td></tr>
+          }
+        }
+        @for (r of filtradas(); track r.id) {
+          <tr class="aparece">
+            <td>
+              <div class="codigo">{{ r.codigo }}</div>
+              <small class="tenue">{{ r.fechaRegistro | date: 'dd/MM HH:mm' }}</small>
+            </td>
+            <td>
+              <div class="persona">
+                <span class="avatar" [style.background]="colorAvatar(r.huespedNombre)">{{ iniciales(r.huespedNombre) }}</span>
+                <div>
+                  <strong>{{ r.huespedNombre }}</strong>
+                  <small>{{ r.huespedDocumento }}</small>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="hab-chip"><strong>{{ r.habitacionNumero }}</strong><small>{{ r.tipoHabitacion }}</small></span>
+            </td>
+            <td>
+              <div class="fechas">
+                {{ r.fechaIngreso | date: 'd MMM' }}
+                <app-icon name="arrow-right" [size]="14" />
+                {{ r.fechaSalida | date: 'd MMM' }}
+                @if (r.estado === 'RESERVADA' && r.fechaIngreso === hoy) { <span class="hoy-tag">HOY</span> }
+              </div>
+              <small class="tenue">{{ r.noches }} noche{{ r.noches > 1 ? 's' : '' }} · S/ {{ r.precioNoche | number: '1.0-2' }}</small>
+            </td>
+            <td class="cobro">
+              <span class="dinero">S/ {{ r.totalPagado | number: '1.2-2' }}</span>
+              <small class="tenue"> de {{ r.totalHospedaje + (r.totalConsumos || 0) | number: '1.2-2' }}</small>
+              <div class="progreso"><div [style.width.%]="pagadoPct(r)"></div></div>
+            </td>
+            <td><span class="badge" [class]="'badge ' + r.estado.toLowerCase()">{{ r.estado | titlecase }}</span></td>
+            <td>
+              <div class="fila-acciones">
+                @switch (r.estado) {
+                  @case ('RESERVADA') {
+                    <button class="btn btn-exito btn-sm" (click)="checkin(r)"><app-icon name="login" [size]="14" /> Check-in</button>
+                    <button class="btn-icono peligro" title="Cancelar" (click)="cancelar(r)"><app-icon name="x" [size]="16" /></button>
+                  }
+                  @case ('HOSPEDADO') {
+                    <button class="btn btn-oro btn-sm" (click)="verCuenta(r.id)"><app-icon name="receipt" [size]="14" /> Cuenta y check-out</button>
+                  }
+                  @case ('FINALIZADA') {
+                    <button class="btn btn-claro btn-sm" (click)="verCuenta(r.id)"><app-icon name="receipt" [size]="14" /> Ver cuenta</button>
+                  }
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (cargado() && filtradas().length === 0) {
+    <div class="vacio">
+      <div class="vacio-icono"><app-icon name="calendar" [size]="28" /></div>
+      <h3>No hay reservas aquí</h3>
+      <p>Cree una nueva reserva o cambie el filtro.</p>
+      <a routerLink="/reservas/nueva" class="btn btn-primario" style="margin-top: 14px"><app-icon name="plus" [size]="16" /> Nueva reserva</a>
+    </div>
+  }
+</div>
+
+<app-modal [abierto]="!!cuenta()" [ancho]="true"
+           [titulo]="cuenta()?.reserva.estado === 'HOSPEDADO' ? 'Cuenta y check-out' : 'Detalle de la cuenta'"
+           [subtitulo]="cuenta()?.reserva.codigo ?? ''" (cerrar)="cuenta.set(null)">
+  @if (cuenta(); as c) {
+    <div class="cuenta-cab">
+      <div class="persona">
+        <span class="avatar grande" [style.background]="colorAvatar(c.reserva.huespedNombre)">{{ iniciales(c.reserva.huespedNombre) }}</span>
+        <div>
+          <strong>{{ c.reserva.huespedNombre }}</strong>
+          <small>Habitación {{ c.reserva.habitacionNumero }} · {{ c.reserva.tipoHabitacion }}</small>
+        </div>
+      </div>
+      <span class="badge" [class]="'badge ' + c.reserva.estado.toLowerCase()">{{ c.reserva.estado | titlecase }}</span>
+    </div>
+
+    <div class="lineas">
+      <div class="linea">
+        <span>Hospedaje · {{ c.reserva.noches }} noche{{ c.reserva.noches > 1 ? 's' : '' }} × S/ {{ c.reserva.precioNoche | number: '1.2-2' }}
+          <small class="tenue">({{ c.reserva.fechaIngreso | date: 'd MMM' }} → {{ c.reserva.fechaSalida | date: 'd MMM' }})</small></span>
+        <strong>S/ {{ c.totalHospedaje | number: '1.2-2' }}</strong>
+      </div>
+      @for (x of c.consumos; track x.id) {
+        <div class="linea sub">
+          <span>{{ x.cantidad }} × {{ x.servicioNombre }}</span>
+          <span>S/ {{ x.subtotal | number: '1.2-2' }}</span>
+        </div>
+      }
+      <div class="linea">
+        <span>Consumos ({{ c.consumos.length }})</span>
+        <strong>S/ {{ c.totalConsumos | number: '1.2-2' }}</strong>
+      </div>
+    </div>
+
+    <div class="totales">
+      <div><span>Total de la cuenta</span><strong>S/ {{ c.total | number: '1.2-2' }}</strong></div>
+      <div><span>Pagado (adelantos)</span><span>− S/ {{ c.pagado | number: '1.2-2' }}</span></div>
+      <div class="saldo"><span>Saldo a cobrar</span><span>S/ {{ c.saldo | number: '1.2-2' }}</span></div>
+    </div>
+
+    @if (c.reserva.estado === 'HOSPEDADO') {
+      @if (c.saldo > 0) {
+        <div class="campo">
+          <span>¿Cómo paga el huésped?</span>
+          <div class="opciones">
+            @for (m of metodos; track m.valor) {
+              <button type="button" class="opcion" [class.activo]="metodo() === m.valor" (click)="metodo.set(m.valor)">
+                <app-icon [name]="m.icono" [size]="20" /> {{ m.texto }}
+              </button>
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="pagado-ok"><app-icon name="check-circle" /> La cuenta ya está pagada por completo.</div>
+      }
+    }
+  }
+  <ng-container pie>
+    <button class="btn btn-claro" (click)="cuenta.set(null)">Cerrar</button>
+    @if (cuenta()?.reserva.estado === 'HOSPEDADO') {
+      <button class="btn btn-oro" [disabled]="procesando()" (click)="checkout()">
+        <app-icon name="logout" [size]="16" />
+        {{ procesando() ? 'Procesando…' : (cuenta()!.saldo > 0 ? 'Cobrar S/ ' + (cuenta()!.saldo | number: '1.2-2') + ' y hacer check-out' : 'Hacer check-out') }}
+      </button>
+    }
+  </ng-container>
+</app-modal>

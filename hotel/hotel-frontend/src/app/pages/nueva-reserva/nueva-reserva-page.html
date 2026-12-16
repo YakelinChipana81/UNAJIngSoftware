@@ -1,0 +1,194 @@
+@if (creada(); as r) {
+  <div class="card exito aparece">
+    <div class="exito-icono"><app-icon name="check" [size]="42" [grosor]="3" /></div>
+    <h2>¡Reserva confirmada!</h2>
+    <p class="tenue">{{ r.huespedNombre }} · Habitación {{ r.habitacionNumero }} ({{ r.tipoHabitacion }})</p>
+    <div class="codigo">{{ r.codigo }}</div>
+    <p>{{ r.fechaIngreso | date: "EEEE d 'de' MMMM" }} → {{ r.fechaSalida | date: "EEEE d 'de' MMMM" }} · {{ r.noches }} noche{{ r.noches > 1 ? 's' : '' }}</p>
+    <p class="tenue" style="margin-top: 6px">Total S/ {{ r.totalHospedaje | number: '1.2-2' }} · Adelanto S/ {{ r.totalPagado | number: '1.2-2' }}</p>
+    <div class="acciones">
+      @if (r.fechaIngreso <= hoy) {
+        <button class="btn btn-exito btn-grande" (click)="checkinAhora()"><app-icon name="login" /> Hacer check-in ahora</button>
+      }
+      <a routerLink="/reservas" class="btn btn-claro btn-grande">Ver reservas</a>
+      <button class="btn btn-primario btn-grande" (click)="otraReserva()"><app-icon name="plus" /> Otra reserva</button>
+    </div>
+  </div>
+} @else {
+  <div class="pagina-cab">
+    <div>
+      <h1>Nueva reserva</h1>
+      <p>Tres pasos: fechas y habitación, huésped, y pago.</p>
+    </div>
+    <a routerLink="/reservas" class="btn btn-claro"><app-icon name="arrow-left" [size]="16" /> Volver</a>
+  </div>
+
+  <div class="stepper">
+    @for (p of pasos; track $index) {
+      <button class="step" [class.activo]="paso() === $index + 1" [class.hecho]="paso() > $index + 1" (click)="irA($index + 1)">
+        <span class="n">
+          @if (paso() > $index + 1) { <app-icon name="check" [size]="14" [grosor]="3" /> } @else { {{ $index + 1 }} }
+        </span>
+        {{ p }}
+      </button>
+    }
+  </div>
+
+  <div class="layout">
+    <div class="card aparece">
+      <div class="card-cuerpo">
+        @switch (paso()) {
+          @case (1) {
+            <div class="fechas">
+              <label class="campo">
+                <span>Ingreso</span>
+                <input type="date" [min]="hoy" [ngModel]="ingreso()" (ngModelChange)="cambiarFechas($event, salida())">
+              </label>
+              <label class="campo">
+                <span>Salida</span>
+                <input type="date" [min]="ingreso()" [ngModel]="salida()" (ngModelChange)="cambiarFechas(ingreso(), $event)">
+              </label>
+              <label class="campo">
+                <span>Personas</span>
+                <select [ngModel]="personas()" (ngModelChange)="personas.set($event)">
+                  @for (n of [1, 2, 3]; track n) { <option [ngValue]="n">{{ n }}</option> }
+                </select>
+              </label>
+            </div>
+            <span class="noches-pill"><app-icon name="moon" [size]="14" /> {{ noches() }} noche{{ noches() > 1 ? 's' : '' }}</span>
+
+            <h3 style="margin-top: 22px; font-size: 15px">
+              Habitaciones libres
+              @if (!buscando()) { <span class="tenue" style="font-weight: 500">· {{ aptas().length }} encontradas</span> }
+            </h3>
+            <div class="habs">
+              @if (buscando()) {
+                @for (i of [1, 2, 3, 4]; track i) { <div class="esqueleto" style="height: 130px"></div> }
+              } @else {
+                @for (h of aptas(); track h.id) {
+                  <button type="button" class="hab aparece" [class.activo]="habitacion()?.id === h.id" (click)="elegirHabitacion(h)">
+                    @if (habitacion()?.id === h.id) { <span class="check"><app-icon name="check" [size]="14" [grosor]="3" /></span> }
+                    <strong>{{ h.numero }}</strong>
+                    <span class="tipo">{{ h.tipo.nombre }}</span>
+                    <small>Piso {{ h.piso }} · hasta {{ h.tipo.capacidad }} pers.</small>
+                    <span class="precio">S/ {{ h.tipo.precioNoche | number: '1.2-2' }} <small>/ noche</small></span>
+                  </button>
+                }
+              }
+            </div>
+            @if (!buscando() && aptas().length === 0) {
+              <div class="vacio">
+                <div class="vacio-icono"><app-icon name="bed" [size]="28" /></div>
+                <h3>No hay habitaciones libres</h3>
+                <p>Pruebe con otras fechas o menos personas.</p>
+              </div>
+            }
+          }
+          @case (2) {
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <label class="buscador" style="flex: 1">
+                <app-icon name="search" [size]="16" />
+                <input placeholder="Buscar por nombre, DNI o procedencia…" [ngModel]="filtroHuesped()" (ngModelChange)="filtroHuesped.set($event)">
+              </label>
+              <button class="btn" [class.btn-primario]="!creandoHuesped()" [class.btn-claro]="creandoHuesped()"
+                      (click)="creandoHuesped.set(!creandoHuesped())">
+                <app-icon [name]="creandoHuesped() ? 'x' : 'user-plus'" [size]="16" /> {{ creandoHuesped() ? 'Cerrar' : 'Nuevo huésped' }}
+              </button>
+            </div>
+
+            @if (creandoHuesped()) {
+              <form class="form-grid card aparece" style="padding: 16px; margin-top: 14px; box-shadow: none" (ngSubmit)="guardarHuesped()">
+                <label class="campo"><span>Documento (DNI / pasaporte)</span><input name="doc" [(ngModel)]="nuevo.documento" required></label>
+                <label class="campo"><span>Procedencia</span><input name="proc" [(ngModel)]="nuevo.procedencia" placeholder="Ciudad o país"></label>
+                <label class="campo"><span>Nombres</span><input name="nom" [(ngModel)]="nuevo.nombres" required></label>
+                <label class="campo"><span>Apellidos</span><input name="ape" [(ngModel)]="nuevo.apellidos" required></label>
+                <label class="campo"><span>Teléfono</span><input name="tel" [(ngModel)]="nuevo.telefono"></label>
+                <label class="campo"><span>Correo</span><input name="mail" type="email" [(ngModel)]="nuevo.email"></label>
+                <div class="completo acciones" style="justify-content: flex-end">
+                  <button class="btn btn-primario" type="submit"><app-icon name="check" [size]="16" /> Registrar y seleccionar</button>
+                </div>
+              </form>
+            }
+
+            <div class="huespedes">
+              @for (h of huespedesFiltrados(); track h.id) {
+                <button type="button" class="huesped" [class.activo]="huesped()?.id === h.id" (click)="elegirHuesped(h)">
+                  <div class="persona">
+                    <span class="avatar" [style.background]="colorAvatar(h.nombres + h.apellidos)">{{ iniciales(h.nombres + ' ' + h.apellidos) }}</span>
+                    <div style="min-width: 0">
+                      <strong>{{ h.nombres }} {{ h.apellidos }}</strong>
+                      <small>{{ h.documento }}{{ h.procedencia ? ' · ' + h.procedencia : '' }}</small>
+                    </div>
+                  </div>
+                </button>
+              } @empty {
+                <div class="mini-vacio tenue">No se encontró. Registre un nuevo huésped.</div>
+              }
+            </div>
+          }
+          @case (3) {
+            <div class="campo">
+              <span>Adelanto (opcional)</span>
+              <input type="number" min="0" [max]="total()" step="1" [ngModel]="adelanto()" (ngModelChange)="cambiarAdelanto($event)">
+              <div class="rapidos">
+                <button type="button" class="filtro" [class.activo]="adelanto() === 0" (click)="fijarAdelanto(0)">Sin adelanto</button>
+                <button type="button" class="filtro" (click)="fijarAdelanto(30)">30 %</button>
+                <button type="button" class="filtro" (click)="fijarAdelanto(50)">50 %</button>
+                <button type="button" class="filtro" [class.activo]="adelanto() === total()" (click)="fijarAdelanto(100)">Todo</button>
+              </div>
+            </div>
+            @if (adelanto() > 0) {
+              <div class="campo aparece" style="margin-top: 18px">
+                <span>Método de pago del adelanto</span>
+                <div class="opciones">
+                  @for (m of metodos; track m.valor) {
+                    <button type="button" class="opcion" [class.activo]="metodo() === m.valor" (click)="metodo.set(m.valor)">
+                      <app-icon [name]="m.icono" [size]="20" /> {{ m.texto }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+            <label class="campo" style="margin-top: 18px">
+              <span>Observaciones</span>
+              <textarea placeholder="Ej. llega en el vuelo de la tarde, pide cuna…" [ngModel]="observacion()" (ngModelChange)="observacion.set($event)"></textarea>
+            </label>
+          }
+        }
+
+        <div class="navegacion">
+          @if (paso() > 1) {
+            <button class="btn btn-claro" (click)="irA(paso() - 1)"><app-icon name="arrow-left" [size]="16" /> Atrás</button>
+          } @else {
+            <span></span>
+          }
+          @if (paso() < 3) {
+            <button class="btn btn-primario" (click)="irA(paso() + 1)">Continuar <app-icon name="arrow-right" [size]="16" /></button>
+          } @else {
+            <button class="btn btn-oro btn-grande" [disabled]="enviando()" (click)="confirmar()">
+              <app-icon name="check" /> {{ enviando() ? 'Confirmando…' : 'Confirmar reserva' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <aside class="card resumen">
+      <div class="resumen-cab">
+        <small>Resumen de la reserva</small>
+        <h3>{{ habitacion() ? 'Habitación ' + habitacion()!.numero : 'Elija una habitación' }}</h3>
+      </div>
+      <div class="resumen-fila"><span>Ingreso</span><strong>{{ ingreso() | date: 'EEE d MMM y' }}</strong></div>
+      <div class="resumen-fila"><span>Salida</span><strong>{{ salida() | date: 'EEE d MMM y' }}</strong></div>
+      <div class="resumen-fila"><span>Noches</span><strong>{{ noches() }}</strong></div>
+      <div class="resumen-fila"><span>Tipo</span><strong>{{ habitacion()?.tipo.nombre ?? '—' }}</strong></div>
+      <div class="resumen-fila"><span>Tarifa</span><strong>{{ habitacion() ? 'S/ ' + (habitacion()!.tipo.precioNoche | number: '1.2-2') : '—' }}</strong></div>
+      <div class="resumen-fila"><span>Huésped</span><strong>{{ huesped() ? huesped()!.nombres + ' ' + huesped()!.apellidos : '—' }}</strong></div>
+      @if (adelanto() > 0) {
+        <div class="resumen-fila"><span>Adelanto</span><strong>S/ {{ adelanto() | number: '1.2-2' }}</strong></div>
+        <div class="resumen-fila"><span>Saldo al salir</span><strong>S/ {{ saldo() | number: '1.2-2' }}</strong></div>
+      }
+      <div class="resumen-total"><span class="tenue">Total</span><strong>S/ {{ total() | number: '1.2-2' }}</strong></div>
+    </aside>
+  </div>
+}

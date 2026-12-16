@@ -1,0 +1,33 @@
+.layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; align-items: start; }
+.habitaciones { display: grid; gap: 8px; padding: 14px; }
+.hosp {
+  text-align: left; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border-radius: 12px; border: 2px solid transparent; background: #f8fafc; transition: all .15s;
+}
+.hosp:hover { background: #eef6f8; }
+.hosp.activo { border-color: var(--primario); background: var(--primario-suave); }
+.hosp .num { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #fff; font-weight: 800; color: var(--lago-800); box-shadow: var(--sombra); flex-shrink: 0; }
+.hosp strong { display: block; font-size: 13px; }
+.hosp small { color: var(--tenue); }
+.cab-cuenta { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--borde); flex-wrap: wrap; }
+.cab-cuenta .total { text-align: right; }
+.cab-cuenta .total strong { font-size: 24px; font-weight: 800; color: var(--lago-800); display: block; }
+.servicios { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
+.serv { border: 1px solid var(--borde); border-radius: 14px; padding: 14px; display: grid; gap: 8px; background: #fff; transition: all .15s; }
+.serv:hover { border-color: #a5d8e5; box-shadow: 0 8px 20px rgba(15, 23, 42, .06); }
+.serv-icono { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario); }
+.serv strong { font-size: 14px; }
+.serv .precio { color: var(--primario); font-weight: 800; }
+.serv-pie { display: flex; gap: 8px; align-items: center; }
+.contador { display: inline-flex; align-items: center; border: 1px solid var(--borde); border-radius: 10px; overflow: hidden; }
+.contador button { width: 30px; height: 32px; border: 0; background: #f8fafc; cursor: pointer; display: grid; place-items: center; color: var(--texto-2); }
+.contador button:hover { background: #eef2f6; }
+.contador span { width: 30px; text-align: center; font-weight: 700; }
+.serv-pie .btn { flex: 1; }
+.consumo-lista { display: grid; gap: 8px; }
+.consumo { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fafc; }
+.consumo .info { flex: 1; min-width: 0; }
+.consumo .info strong { display: block; }
+.consumo .info small { color: var(--tenue); }
+.tabla-servicios td:first-child { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }

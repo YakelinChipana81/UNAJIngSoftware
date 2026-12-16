@@ -1,0 +1,13 @@
+.metodos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.metodo-card { padding: 16px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; border: 2px solid transparent; transition: all .15s; text-align: left; font: inherit; }
+.metodo-card:hover { transform: translateY(-2px); }
+.metodo-card.activo { border-color: var(--primario); }
+.metodo-card .ic { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario); }
+.metodo-card span { color: var(--texto-2); font-size: 13px; font-weight: 600; }
+.metodo-card strong { display: block; font-size: 20px; font-weight: 800; }
+.barra-herramientas { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-bottom: 1px solid var(--borde); align-items: center; }
+.total-filtro strong { font-size: 18px; color: var(--lago-800); }
+.concepto { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+.concepto.adelanto { background: var(--azul-suave); color: var(--azul); }
+.concepto.saldo { background: var(--turquesa-suave); color: var(--turquesa); }
+@media (max-width: 960px) { .metodos { grid-template-columns: 1fr 1fr; } }

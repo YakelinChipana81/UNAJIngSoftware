@@ -1,0 +1,157 @@
+<div class="pagina-cab">
+  <div>
+    <h1>Consumos</h1>
+    <p>Cargue desayunos, tours y otros servicios a la cuenta de la habitación.</p>
+  </div>
+  <div class="filtros">
+    <button class="filtro" [class.activo]="vista() === 'cuentas'" (click)="vista.set('cuentas')"><app-icon name="receipt" [size]="16" /> Cuentas abiertas</button>
+    <button class="filtro" [class.activo]="vista() === 'servicios'" (click)="vista.set('servicios')"><app-icon name="tag" [size]="16" /> Catálogo de servicios</button>
+  </div>
+</div>
+
+@if (vista() === 'cuentas') {
+  @if (cargado() && hospedados().length === 0) {
+    <div class="card vacio">
+      <div class="vacio-icono"><app-icon name="bed" [size]="28" /></div>
+      <h3>No hay huéspedes hospedados</h3>
+      <p>Los consumos se cargan después del check-in.</p>
+      <a routerLink="/reservas" class="btn btn-primario" style="margin-top: 14px">Ir a reservas</a>
+    </div>
+  } @else {
+    <div class="layout">
+      <div class="card">
+        <div class="card-cab"><h2><app-icon name="bed" /> Habitaciones ocupadas</h2></div>
+        <div class="habitaciones">
+          @for (r of hospedados(); track r.id) {
+            <button type="button" class="hosp" [class.activo]="seleccionada()?.id === r.id" (click)="seleccionar(r)">
+              <span class="num">{{ r.habitacionNumero }}</span>
+              <span style="min-width: 0">
+                <strong>{{ r.huespedNombre }}</strong>
+                <small>Sale el {{ r.fechaSalida | date: "d 'de' MMM" }}</small>
+              </span>
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (seleccionada(); as r) {
+        <div class="grid" style="gap: 20px">
+          <div class="card aparece">
+            <div class="cab-cuenta">
+              <div class="persona">
+                <span class="avatar grande" [style.background]="colorAvatar(r.huespedNombre)">{{ iniciales(r.huespedNombre) }}</span>
+                <div>
+                  <strong style="font-size: 16px">{{ r.huespedNombre }}</strong>
+                  <small>Habitación {{ r.habitacionNumero }} · {{ r.codigo }}</small>
+                </div>
+              </div>
+              <div class="total">
+                <small class="tenue">Consumos cargados</small>
+                <strong>S/ {{ totalConsumos() | number: '1.2-2' }}</strong>
+              </div>
+            </div>
+            <div class="card-cuerpo">
+              <div class="consumo-lista">
+                @for (c of consumos(); track c.id) {
+                  <div class="consumo aparece">
+                    <span class="serv-icono"><app-icon [name]="icono(c.categoria)" [size]="18" /></span>
+                    <div class="info">
+                      <strong>{{ c.cantidad }} × {{ c.servicioNombre }}</strong>
+                      <small>{{ c.fecha | date: 'd MMM, HH:mm' }} · S/ {{ c.precioUnitario | number: '1.2-2' }} c/u</small>
+                    </div>
+                    <span class="dinero">S/ {{ c.subtotal | number: '1.2-2' }}</span>
+                    <button class="btn-icono peligro" title="Quitar" (click)="quitar(c)"><app-icon name="trash" [size]="15" /></button>
+                  </div>
+                } @empty {
+                  <div class="mini-vacio tenue" style="padding: 18px; text-align: center">Sin consumos todavía. Agregue uno abajo 👇</div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-cab">
+              <h2><app-icon name="plus" /> Agregar a la cuenta</h2>
+            </div>
+            <div class="card-cuerpo">
+              <div class="filtros">
+                <button class="filtro" [class.activo]="categoria() === 'TODAS'" (click)="categoria.set('TODAS')">Todos</button>
+                @for (c of categorias; track c.valor) {
+                  <button class="filtro" [class.activo]="categoria() === c.valor" (click)="categoria.set(c.valor)">
+                    <app-icon [name]="c.icono" [size]="14" /> {{ c.texto }}
+                  </button>
+                }
+              </div>
+              <div class="servicios">
+                @for (s of serviciosVisibles(); track s.id) {
+                  <div class="serv aparece">
+                    <span class="serv-icono"><app-icon [name]="icono(s.categoria)" [size]="18" /></span>
+                    <strong>{{ s.nombre }}</strong>
+                    <span class="precio">S/ {{ s.precio | number: '1.2-2' }}</span>
+                    <div class="serv-pie">
+                      <div class="contador">
+                        <button type="button" (click)="cambiarCantidad(s, -1)" aria-label="Menos"><app-icon name="minus" [size]="14" /></button>
+                        <span>{{ cantidad(s) }}</span>
+                        <button type="button" (click)="cambiarCantidad(s, 1)" aria-label="Más"><app-icon name="plus" [size]="14" /></button>
+                      </div>
+                      <button class="btn btn-primario btn-sm" (click)="agregar(s)">Agregar</button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+} @else {
+  <div class="card">
+    <div class="card-cab">
+      <div>
+        <h2><app-icon name="tag" /> Catálogo de servicios</h2>
+        <p>Precios que se cargan a la cuenta del huésped</p>
+      </div>
+      <button class="btn btn-primario" (click)="nuevoServicio()"><app-icon name="plus" [size]="16" /> Servicio</button>
+    </div>
+    <div class="card-cuerpo tabla-wrap">
+      <table class="tabla-servicios">
+        <thead><tr><th>Servicio</th><th>Categoría</th><th class="num">Precio</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          @for (s of servicios(); track s.id) {
+            <tr>
+              <td><span class="serv-icono"><app-icon [name]="icono(s.categoria)" [size]="16" /></span> <strong>{{ s.nombre }}</strong></td>
+              <td><span class="etiqueta">{{ s.categoria }}</span></td>
+              <td class="num dinero">S/ {{ s.precio | number: '1.2-2' }}</td>
+              <td><span class="badge" [class.disponible]="s.activo" [class.mantenimiento]="!s.activo">{{ s.activo ? 'Activo' : 'Inactivo' }}</span></td>
+              <td>
+                <div class="acciones" style="justify-content: flex-end">
+                  <button class="btn-icono" (click)="editarServicio(s)"><app-icon name="edit" [size]="16" /></button>
+                  <button class="btn-icono peligro" (click)="eliminarServicio(s)"><app-icon name="trash" [size]="16" /></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+<app-modal [abierto]="modal()" [titulo]="editId() ? 'Editar servicio' : 'Nuevo servicio'" (cerrar)="modal.set(false)">
+  <form id="formServicio" class="form-grid" (ngSubmit)="guardarServicio()">
+    <label class="campo completo"><span>Nombre</span><input name="nombre" [(ngModel)]="form.nombre" required placeholder="Ej. Cena buffet"></label>
+    <label class="campo">
+      <span>Categoría</span>
+      <select name="cat" [(ngModel)]="form.categoria">
+        @for (c of categorias; track c.valor) { <option [ngValue]="c.valor">{{ c.texto }}</option> }
+      </select>
+    </label>
+    <label class="campo"><span>Precio (S/)</span><input name="precio" type="number" min="0.5" step="0.5" [(ngModel)]="form.precio" required></label>
+    <label class="check completo"><input type="checkbox" name="activo" [(ngModel)]="form.activo"> Disponible para cargar</label>
+  </form>
+  <ng-container pie>
+    <button class="btn btn-claro" (click)="modal.set(false)">Cancelar</button>
+    <button class="btn btn-primario" type="submit" form="formServicio"><app-icon name="check" [size]="16" /> Guardar</button>
+  </ng-container>
+</app-modal>
