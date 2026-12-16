@@ -3,8 +3,8 @@ import { DatePipe, DecimalPipe, TitleCasePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from '../../ui/icon';
 import { ToastService } from '../../ui/ui.services';
-import { HabitacionService, PagoService, ReservaService } from '../../core/hotel.services';
-import { EstadoHabitacion, Habitacion, Reserva, ResumenPago, ESTADOS_HABITACION, METODOS } from '../../core/models';
+import { HabitacionService, InventarioService, PagoService, ReservaService } from '../../core/hotel.services';
+import { EstadoHabitacion, Habitacion, Insumo, Reserva, ResumenPago, ESTADOS_HABITACION, METODOS } from '../../core/models';
 import { colorAvatar, hoyISO, iniciales } from '../../core/util';
 
 @Component({
@@ -17,6 +17,7 @@ export class InicioPage implements OnInit {
   private readonly habitacionService = inject(HabitacionService);
   private readonly reservaService = inject(ReservaService);
   private readonly pagoService = inject(PagoService);
+  private readonly inventarioService = inject(InventarioService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
 
@@ -30,6 +31,7 @@ export class InicioPage implements OnInit {
   protected readonly reservas = signal<Reserva[]>([]);
   protected readonly resumenPago = signal<ResumenPago | null>(null);
   protected readonly cargado = signal(false);
+  protected readonly porReponer = signal<Insumo[]>([]);
 
   protected readonly conteo = computed(() => {
     const c: Record<EstadoHabitacion, number> = { DISPONIBLE: 0, OCUPADA: 0, LIMPIEZA: 0, MANTENIMIENTO: 0 };
@@ -76,6 +78,7 @@ export class InicioPage implements OnInit {
     });
     this.reservaService.listar().subscribe({ next: r => this.reservas.set(r), error: () => {} });
     this.pagoService.resumen().subscribe({ next: r => this.resumenPago.set(r), error: () => {} });
+    this.inventarioService.bajoStock().subscribe({ next: i => this.porReponer.set(i), error: () => this.porReponer.set([]) });
   }
 
   huespedEn(h: Habitacion): Reserva | undefined {

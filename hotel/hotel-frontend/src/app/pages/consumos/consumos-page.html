@@ -88,13 +88,18 @@
                     <span class="serv-icono"><app-icon [name]="icono(s.categoria)" [size]="18" /></span>
                     <strong>{{ s.nombre }}</strong>
                     <span class="precio">S/ {{ s.precio | number: '1.2-2' }}</span>
+                    @if (insumoDe(s); as ins) {
+                      <span class="stock-chip" [class.poco]="ins.stock <= ins.stockMinimo" [class.nada]="ins.stock === 0">
+                        <app-icon name="package" [size]="12" /> {{ ins.stock === 0 ? 'Agotado' : 'Quedan ' + ins.stock }}
+                      </span>
+                    }
                     <div class="serv-pie">
                       <div class="contador">
                         <button type="button" (click)="cambiarCantidad(s, -1)" aria-label="Menos"><app-icon name="minus" [size]="14" /></button>
                         <span>{{ cantidad(s) }}</span>
                         <button type="button" (click)="cambiarCantidad(s, 1)" aria-label="Más"><app-icon name="plus" [size]="14" /></button>
                       </div>
-                      <button class="btn btn-primario btn-sm" (click)="agregar(s)">Agregar</button>
+                      <button class="btn btn-primario btn-sm" [disabled]="insumoDe(s)?.stock === 0" (click)="agregar(s)">Agregar</button>
                     </div>
                   </div>
                 }
@@ -116,13 +121,17 @@
     </div>
     <div class="card-cuerpo tabla-wrap">
       <table class="tabla-servicios">
-        <thead><tr><th>Servicio</th><th>Categoría</th><th class="num">Precio</th><th>Estado</th><th></th></tr></thead>
+        <thead><tr><th>Servicio</th><th>Categoría</th><th class="num">Precio</th><th>Descuenta del inventario</th><th>Estado</th><th></th></tr></thead>
         <tbody>
           @for (s of servicios(); track s.id) {
             <tr>
               <td><span class="serv-icono"><app-icon [name]="icono(s.categoria)" [size]="16" /></span> <strong>{{ s.nombre }}</strong></td>
               <td><span class="etiqueta">{{ s.categoria }}</span></td>
               <td class="num dinero">S/ {{ s.precio | number: '1.2-2' }}</td>
+              <td>
+                @if (insumoDe(s); as ins) { <span class="etiqueta"><app-icon name="package" [size]="12" /> {{ ins.nombre }} ({{ ins.stock }})</span> }
+                @else { <span class="tenue">—</span> }
+              </td>
               <td><span class="badge" [class.disponible]="s.activo" [class.mantenimiento]="!s.activo">{{ s.activo ? 'Activo' : 'Inactivo' }}</span></td>
               <td>
                 <div class="acciones" style="justify-content: flex-end">
@@ -148,6 +157,14 @@
       </select>
     </label>
     <label class="campo"><span>Precio (S/)</span><input name="precio" type="number" min="0.5" step="0.5" [(ngModel)]="form.precio" required></label>
+    <label class="campo completo">
+      <span>Descuenta del inventario</span>
+      <select name="insumo" [(ngModel)]="form.insumoId">
+        <option [ngValue]="null">No descuenta stock (servicio)</option>
+        @for (i of insumos(); track i.id) { <option [ngValue]="i.id">{{ i.nombre }} — quedan {{ i.stock }}</option> }
+      </select>
+      <small>Cada unidad cargada a la habitación resta 1 de este insumo (Feign a ms-inventario-hotel).</small>
+    </label>
     <label class="check completo"><input type="checkbox" name="activo" [(ngModel)]="form.activo"> Disponible para cargar</label>
   </form>
   <ng-container pie>

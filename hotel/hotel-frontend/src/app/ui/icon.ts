@@ -1,6 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 
 const ICONOS: Record<string, string[]> = {
+  'package': ['m7.5 4.3 9 5.2', 'M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z', 'm3.3 7 8.7 5 8.7-5', 'M12 22V12'],
+  'bottle': ['M10 2h4', 'M10 2v3.5L8 8v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-2.5V2', 'M8 12h8'],
+  'box-down': ['M12 3v12', 'm7 10 5 5 5-5', 'M5 21h14'],
   'dashboard': ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'],
   'bed': ['M2 4v16', 'M2 8h18a2 2 0 0 1 2 2v10', 'M2 17h20', 'M6 8v9'],
   'calendar': ['M8 2v4', 'M16 2v4', 'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M3 10h18'],

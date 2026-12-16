@@ -44,6 +44,16 @@
   </div>
 </section>
 
+@if (porReponer().length) {
+  <a routerLink="/inventario" class="alerta-stock aparece">
+    <span class="alerta-icono"><app-icon name="package" [size]="20" /></span>
+    <span><strong>{{ porReponer().length }} insumo{{ porReponer().length > 1 ? 's' : '' }} por reponer:</strong>
+      @for (i of porReponer(); track i.id; let ult = $last) { {{ i.nombre }} ({{ i.stock }}){{ ult ? '' : ', ' }} }
+    </span>
+    <span class="alerta-ir">Ver inventario <app-icon name="arrow-right" [size]="14" /></span>
+  </a>
+}
+
 <section class="grid grid-2" style="margin-bottom: 22px">
   <div class="card aparece">
     <div class="card-cab">

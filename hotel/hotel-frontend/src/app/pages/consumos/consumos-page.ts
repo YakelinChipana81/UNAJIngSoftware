@@ -5,8 +5,8 @@ import { RouterLink } from '@angular/router';
 import { Icon } from '../../ui/icon';
 import { Modal } from '../../ui/modal';
 import { ConfirmService, ToastService } from '../../ui/ui.services';
-import { ConsumoService, ReservaService } from '../../core/hotel.services';
-import { CATEGORIAS, CategoriaServicio, Consumo, Reserva, ServicioExtra } from '../../core/models';
+import { ConsumoService, InventarioService, ReservaService } from '../../core/hotel.services';
+import { CATEGORIAS, CategoriaServicio, Consumo, Insumo, Reserva, ServicioExtra } from '../../core/models';
 import { colorAvatar, iniciales } from '../../core/util';
 
 @Component({
@@ -18,6 +18,7 @@ import { colorAvatar, iniciales } from '../../core/util';
 export class ConsumosPage implements OnInit {
   private readonly consumoService = inject(ConsumoService);
   private readonly reservaService = inject(ReservaService);
+  private readonly inventarioService = inject(InventarioService);
   private readonly toast = inject(ToastService);
   private readonly confirm = inject(ConfirmService);
 
@@ -32,6 +33,7 @@ export class ConsumosPage implements OnInit {
   protected readonly servicios = signal<ServicioExtra[]>([]);
   protected readonly categoria = signal<CategoriaServicio | 'TODAS'>('TODAS');
   protected readonly cantidades = signal<Record<number, number>>({});
+  protected readonly insumos = signal<Insumo[]>([]);
 
   protected readonly totalConsumos = computed(() => this.consumos().reduce((s, c) => s + c.subtotal, 0));
   protected readonly serviciosVisibles = computed(() =>
@@ -62,6 +64,11 @@ export class ConsumosPage implements OnInit {
       error: () => this.cargado.set(true)
     });
     this.consumoService.servicios().subscribe({ next: s => this.servicios.set(s), error: () => {} });
+    this.inventarioService.listar().subscribe({ next: i => this.insumos.set(i), error: () => this.insumos.set([]) });
+  }
+
+  insumoDe(s: ServicioExtra): Insumo | undefined {
+    return s.insumoId ? this.insumos().find(i => i.id === s.insumoId) : undefined;
   }
 
   seleccionar(r: Reserva): void {
@@ -92,6 +99,7 @@ export class ConsumosPage implements OnInit {
         this.toast.exito('Cargado a la habitación ' + r.habitacionNumero, `${cant} × ${s.nombre}`);
         this.cantidades.update(c => ({ ...c, [s.id!]: 1 }));
         this.seleccionar(r);
+        this.inventarioService.listar().subscribe({ next: i => this.insumos.set(i), error: () => {} });
       },
       error: () => {}
     });
@@ -104,14 +112,18 @@ export class ConsumosPage implements OnInit {
     });
     if (ok) {
       this.consumoService.eliminar(c.id).subscribe({
-        next: () => { this.toast.info('Consumo quitado'); this.seleccionar(this.seleccionada()!); },
+        next: () => {
+          this.toast.info('Consumo quitado', 'Si era del minibar, el stock volvió al inventario');
+          this.seleccionar(this.seleccionada()!);
+          this.inventarioService.listar().subscribe({ next: i => this.insumos.set(i), error: () => {} });
+        },
         error: () => {}
       });
     }
   }
 
   nuevoServicio(): void {
-    this.form = { nombre: '', categoria: 'ALIMENTOS', precio: 10, activo: true };
+    this.form = { nombre: '', categoria: 'ALIMENTOS', precio: 10, activo: true, insumoId: null };
     this.editId.set(null);
     this.modal.set(true);
   }

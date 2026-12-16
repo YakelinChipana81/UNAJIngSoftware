@@ -19,7 +19,8 @@ function Start-Servicio($carpeta, $nombre, $puerto) {
 Start-Servicio $raiz "ms-config-server" 7070;  Wait-Puerto 7070
 Start-Servicio $raiz "ms-eureka-server" 8761;  Wait-Puerto 8761
 $servicios = [ordered]@{ "ms-habitacion-service" = 8091; "ms-huesped-service" = 8092; "ms-reserva-service" = 8093;
-                         "ms-consumo-service" = 8094; "ms-pago-service" = 8095 }
+                         "ms-consumo-service" = 8094; "ms-pago-service" = 8095;
+                         "ms-inventario-hotel-service" = 8097 }
 foreach ($s in $servicios.Keys) { Start-Servicio $hotel $s $servicios[$s] }
 foreach ($s in $servicios.Keys) { Wait-Puerto $servicios[$s] }
 Start-Servicio $raiz "ms-gateway-server" 8080; Wait-Puerto 8080

@@ -1,0 +1,157 @@
+<div class="pagina-cab">
+  <div>
+    <h1>Inventario</h1>
+    <p>Insumos del minibar, amenities y limpieza. Cada consumo del minibar descuenta stock automáticamente.</p>
+  </div>
+  <div class="acciones">
+    <span class="motor" title="ms-inventario-hotel-service guarda en una base H2 embebida"><app-icon name="layers" [size]="14" /> Base H2</span>
+    <div class="filtros">
+      <button class="filtro" [class.activo]="vista() === 'stock'" (click)="vista.set('stock')"><app-icon name="package" [size]="16" /> Stock</button>
+      <button class="filtro" [class.activo]="vista() === 'kardex'" (click)="vista.set('kardex')"><app-icon name="receipt" [size]="16" /> Kárdex</button>
+    </div>
+    <button class="btn btn-primario" (click)="nuevo()"><app-icon name="plus" [size]="16" /> Insumo</button>
+  </div>
+</div>
+
+<section class="grid grid-kpi" style="margin-bottom: 20px">
+  <div class="card kpi aparece">
+    <div class="kpi-icono" style="background: var(--primario-suave); color: var(--primario)"><app-icon name="package" [size]="22" /></div>
+    <div><span>Insumos</span><strong>{{ resumen()?.insumos ?? '—' }}</strong><small>registrados</small></div>
+  </div>
+  <div class="card kpi aparece" style="animation-delay: .05s; cursor: pointer" (click)="categoria.set('REPONER'); vista.set('stock')">
+    <div class="kpi-icono limpieza"><app-icon name="alert" [size]="22" /></div>
+    <div><span>Por reponer</span><strong>{{ resumen()?.bajoStock ?? '—' }}</strong><small>en el mínimo o debajo</small></div>
+  </div>
+  <div class="card kpi aparece" style="animation-delay: .1s">
+    <div class="kpi-icono ocupada"><app-icon name="x" [size]="22" /></div>
+    <div><span>Agotados</span><strong>{{ resumen()?.agotados ?? '—' }}</strong><small>sin stock</small></div>
+  </div>
+  <div class="card kpi aparece" style="animation-delay: .15s">
+    <div class="kpi-icono" style="background: var(--oro-suave); color: var(--ambar)"><app-icon name="wallet" [size]="22" /></div>
+    <div><span>Valor en almacén</span><strong>S/ {{ (resumen()?.valorTotal ?? 0) | number: '1.2-2' }}</strong><small>stock × costo</small></div>
+  </div>
+</section>
+
+@if (vista() === 'stock') {
+  <div class="card">
+    <div class="barra-herramientas">
+      <div class="filtros">
+        <button class="filtro" [class.activo]="categoria() === 'TODAS'" (click)="categoria.set('TODAS')">Todos</button>
+        <button class="filtro" [class.activo]="categoria() === 'REPONER'" (click)="categoria.set('REPONER')"><app-icon name="alert" [size]="14" /> Por reponer</button>
+        @for (c of categorias; track c.valor) {
+          <button class="filtro" [class.activo]="categoria() === c.valor" (click)="categoria.set(c.valor)"><app-icon [name]="c.icono" [size]="14" /> {{ c.texto }}</button>
+        }
+      </div>
+      <label class="buscador">
+        <app-icon name="search" [size]="16" />
+        <input placeholder="Buscar insumo…" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+      </label>
+    </div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Insumo</th><th>Stock</th><th>Mínimo</th><th class="num">Costo</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          @if (!cargado()) {
+            @for (i of [1, 2, 3, 4]; track i) { <tr><td colspan="6"><div class="esqueleto" style="height: 38px"></div></td></tr> }
+          }
+          @for (i of filtrados(); track i.id) {
+            <tr class="aparece">
+              <td>
+                <div class="insumo">
+                  <span class="insumo-icono"><app-icon [name]="icono(i.categoria)" [size]="18" /></span>
+                  <div><strong>{{ i.nombre }}</strong><small>{{ i.categoria | titlecase }} · por {{ i.unidad }}</small></div>
+                </div>
+              </td>
+              <td class="stock">
+                <span class="stock-num">{{ i.stock }}</span> <small class="tenue">{{ i.unidad }}</small>
+                <div class="progreso"><div [class]="nivel(i)" [style.width.%]="porcentaje(i)"></div></div>
+              </td>
+              <td class="tenue">{{ i.stockMinimo }}</td>
+              <td class="num">S/ {{ i.costoUnitario | number: '1.2-2' }}</td>
+              <td><span class="nivel" [class]="'nivel ' + nivel(i)">{{ nivel(i) === 'ok' ? 'Suficiente' : nivel(i) === 'bajo' ? 'Reponer' : 'Agotado' }}</span></td>
+              <td>
+                <div class="fila-acciones">
+                  <button class="btn btn-sm" [class.btn-oro]="nivel(i) !== 'ok'" [class.btn-claro]="nivel(i) === 'ok'" (click)="abrirReponer(i)">
+                    <app-icon name="box-down" [size]="14" /> Reponer
+                  </button>
+                  <button class="btn-icono" title="Editar" (click)="editar(i)"><app-icon name="edit" [size]="15" /></button>
+                  <button class="btn-icono peligro" title="Eliminar" (click)="eliminar(i)"><app-icon name="trash" [size]="15" /></button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (cargado() && filtrados().length === 0) {
+      <div class="vacio">
+        <div class="vacio-icono"><app-icon name="package" [size]="28" /></div>
+        <h3>{{ categoria() === 'REPONER' ? 'Todo el stock está en orden' : 'No hay insumos' }}</h3>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="card">
+    <div class="card-cab"><div><h2><app-icon name="receipt" /> Kárdex</h2><p>Últimos 100 movimientos: consumos del minibar, devoluciones y reposiciones</p></div></div>
+    <div class="card-cuerpo tabla-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Insumo</th><th>Tipo</th><th class="num">Cantidad</th><th class="num">Stock</th><th>Referencia</th></tr></thead>
+        <tbody>
+          @for (m of movimientos(); track m.id) {
+            <tr>
+              <td>{{ m.fecha | date: 'd MMM, HH:mm' }}</td>
+              <td><strong>{{ m.insumoNombre }}</strong></td>
+              <td><span class="tipo" [class]="'tipo ' + m.tipo.toLowerCase()">{{ m.tipo | titlecase }}</span></td>
+              <td class="num dinero">{{ m.tipo === 'ENTRADA' ? '+' : '−' }}{{ m.cantidad }}</td>
+              <td class="num">{{ m.stockResultante }}</td>
+              <td><span class="etiqueta">{{ m.referencia }}</span> <small class="tenue">{{ m.motivo }}</small></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="tenue" style="text-align: center; padding: 30px">Sin movimientos todavía</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+<app-modal [abierto]="!!reponiendo()" titulo="Reponer stock" subtitulo="Se registra como ENTRADA en el kárdex" (cerrar)="reponiendo.set(null)">
+  @if (reponiendo(); as i) {
+    <div class="reponer-cab">
+      <span class="insumo-icono"><app-icon [name]="icono(i.categoria)" [size]="18" /></span>
+      <div><strong>{{ i.nombre }}</strong><small>Hay {{ i.stock }} {{ i.unidad }} · mínimo {{ i.stockMinimo }}</small></div>
+    </div>
+    <form id="formReponer" class="form-grid" (ngSubmit)="reponer()">
+      <label class="campo"><span>Cantidad que ingresa</span><input name="cant" type="number" min="1" [(ngModel)]="cantidad" required></label>
+      <label class="campo"><span>Quedará en</span><input [value]="i.stock + (cantidad || 0)" disabled></label>
+      <label class="campo completo"><span>Motivo</span><input name="motivo" [(ngModel)]="motivo"></label>
+    </form>
+  }
+  <ng-container pie>
+    <button class="btn btn-claro" (click)="reponiendo.set(null)">Cancelar</button>
+    <button class="btn btn-primario" type="submit" form="formReponer"><app-icon name="check" [size]="16" /> Registrar entrada</button>
+  </ng-container>
+</app-modal>
+
+<app-modal [abierto]="modal()" [titulo]="editId() ? 'Editar insumo' : 'Nuevo insumo'"
+           [subtitulo]="editId() ? 'El stock solo cambia con entradas y salidas' : 'Stock inicial del almacén'" (cerrar)="modal.set(false)">
+  <form id="formInsumo" class="form-grid" (ngSubmit)="guardar()">
+    <label class="campo completo"><span>Nombre</span><input name="nombre" [(ngModel)]="form.nombre" required placeholder="Ej. Agua con gas 500 ml"></label>
+    <label class="campo">
+      <span>Categoría</span>
+      <select name="cat" [(ngModel)]="form.categoria">
+        @for (c of categorias; track c.valor) { <option [ngValue]="c.valor">{{ c.texto }}</option> }
+      </select>
+    </label>
+    <label class="campo"><span>Unidad</span><input name="unidad" [(ngModel)]="form.unidad" placeholder="botella, rollo…"></label>
+    @if (!editId()) {
+      <label class="campo"><span>Stock inicial</span><input name="stock" type="number" min="0" [(ngModel)]="form.stock"></label>
+    }
+    <label class="campo"><span>Stock mínimo</span><input name="min" type="number" min="0" [(ngModel)]="form.stockMinimo"></label>
+    <label class="campo"><span>Costo unitario (S/)</span><input name="costo" type="number" min="0" step="0.1" [(ngModel)]="form.costoUnitario"></label>
+  </form>
+  <ng-container pie>
+    <button class="btn btn-claro" (click)="modal.set(false)">Cancelar</button>
+    <button class="btn btn-primario" type="submit" form="formInsumo"><app-icon name="check" [size]="16" /> Guardar</button>
+  </ng-container>
+</app-modal>

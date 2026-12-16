@@ -27,6 +27,7 @@ export class App {
     { ruta: '/habitaciones', texto: 'Habitaciones', icono: 'bed' },
     { ruta: '/huespedes', texto: 'Huéspedes', icono: 'users' },
     { ruta: '/consumos', texto: 'Consumos', icono: 'coffee' },
+    { ruta: '/inventario', texto: 'Inventario', icono: 'package' },
     { ruta: '/pagos', texto: 'Pagos', icono: 'wallet' }
   ];
 

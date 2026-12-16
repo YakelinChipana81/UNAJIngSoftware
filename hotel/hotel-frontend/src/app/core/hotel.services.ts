@@ -4,7 +4,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   Consumo, Cuenta, Habitacion, Huesped, MetodoPago, Pago, Reserva, ReservaRequest,
-  ResumenPago, ResumenReserva, ServicioExtra, TipoHabitacion, EstadoHabitacion
+  ResumenPago, ResumenReserva, ServicioExtra, TipoHabitacion, EstadoHabitacion,
+  Insumo, MovimientoInsumo, ResumenInventario
 } from './models';
 
 const API = environment.apiUrl;
@@ -128,5 +129,35 @@ export class PagoService {
   }
   resumen(): Observable<ResumenPago> {
     return this.http.get<ResumenPago>(`${API}/pago/resumen`);
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class InventarioService {
+  private readonly http = inject(HttpClient);
+
+  listar(): Observable<Insumo[]> {
+    return this.http.get<Insumo[]>(`${API}/insumo`);
+  }
+  resumen(): Observable<ResumenInventario> {
+    return this.http.get<ResumenInventario>(`${API}/insumo/resumen`);
+  }
+  bajoStock(): Observable<Insumo[]> {
+    return this.http.get<Insumo[]>(`${API}/insumo/bajo-stock`);
+  }
+  movimientos(): Observable<MovimientoInsumo[]> {
+    return this.http.get<MovimientoInsumo[]>(`${API}/insumo/movimientos`);
+  }
+  guardar(i: Insumo): Observable<Insumo> {
+    return this.http.post<Insumo>(`${API}/insumo`, i);
+  }
+  actualizar(id: number, i: Insumo): Observable<Insumo> {
+    return this.http.put<Insumo>(`${API}/insumo/${id}`, i);
+  }
+  eliminar(id: number): Observable<void> {
+    return this.http.delete<void>(`${API}/insumo/${id}`);
+  }
+  entrada(insumoId: number, cantidad: number, motivo: string): Observable<MovimientoInsumo> {
+    return this.http.post<MovimientoInsumo>(`${API}/insumo/entrada`, { insumoId, cantidad, referencia: 'REPOSICION', motivo });
   }
 }

@@ -1,0 +1,21 @@
+.barra-herramientas { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 18px; border-bottom: 1px solid var(--borde); }
+.motor { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: var(--oro-suave); color: var(--ambar); font-size: 12px; font-weight: 700; }
+.insumo { display: flex; align-items: center; gap: 12px; }
+.insumo-icono { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario); flex-shrink: 0; }
+.insumo strong { display: block; }
+.insumo small { color: var(--tenue); }
+.stock { min-width: 180px; }
+.stock-num { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
+.stock .progreso > div.bajo { background: linear-gradient(90deg, var(--ambar), #fbbf24); }
+.stock .progreso > div.agotado { background: var(--rojo); }
+.nivel { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.nivel.ok { background: var(--verde-suave); color: var(--verde); }
+.nivel.bajo { background: var(--ambar-suave); color: var(--ambar); }
+.nivel.agotado { background: var(--rojo-suave); color: var(--rojo); }
+.fila-acciones { display: flex; gap: 6px; justify-content: flex-end; }
+.tipo { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 8px; }
+.tipo.entrada { background: var(--verde-suave); color: var(--verde); }
+.tipo.salida { background: var(--rojo-suave); color: var(--rojo); }
+.reponer-cab { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; background: #f8fafc; margin-bottom: 14px; }
+.reponer-cab strong { display: block; }
+.reponer-cab small { color: var(--tenue); }

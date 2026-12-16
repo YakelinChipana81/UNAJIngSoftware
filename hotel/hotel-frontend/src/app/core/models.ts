@@ -1,7 +1,8 @@
 export type EstadoHabitacion = 'DISPONIBLE' | 'OCUPADA' | 'LIMPIEZA' | 'MANTENIMIENTO';
 export type EstadoReserva = 'RESERVADA' | 'HOSPEDADO' | 'FINALIZADA' | 'CANCELADA';
 export type MetodoPago = 'EFECTIVO' | 'TARJETA' | 'YAPE' | 'PLIN';
-export type CategoriaServicio = 'ALIMENTOS' | 'TOURS' | 'LAVANDERIA' | 'TRASLADOS' | 'OTROS';
+export type CategoriaServicio = 'ALIMENTOS' | 'MINIBAR' | 'TOURS' | 'LAVANDERIA' | 'TRASLADOS' | 'OTROS';
+export type CategoriaInsumo = 'MINIBAR' | 'AMENITIES' | 'LIMPIEZA' | 'ALIMENTOS';
 
 export interface TipoHabitacion {
   id?: number;
@@ -98,6 +99,7 @@ export interface ServicioExtra {
   categoria: CategoriaServicio;
   precio: number;
   activo: boolean;
+  insumoId?: number | null;
 }
 
 export interface Pago {
@@ -135,8 +137,45 @@ export const ESTADOS_HABITACION: { valor: EstadoHabitacion; texto: string; icono
 
 export const CATEGORIAS: { valor: CategoriaServicio; texto: string; icono: string }[] = [
   { valor: 'ALIMENTOS', texto: 'Alimentos', icono: 'coffee' },
+  { valor: 'MINIBAR', texto: 'Minibar', icono: 'bottle' },
   { valor: 'TOURS', texto: 'Tours', icono: 'map' },
   { valor: 'LAVANDERIA', texto: 'Lavandería', icono: 'shirt' },
   { valor: 'TRASLADOS', texto: 'Traslados', icono: 'car' },
   { valor: 'OTROS', texto: 'Otros', icono: 'tag' }
+];
+
+export interface Insumo {
+  id?: number;
+  nombre: string;
+  categoria: CategoriaInsumo;
+  unidad: string;
+  stock: number;
+  stockMinimo: number;
+  costoUnitario: number;
+}
+
+export interface MovimientoInsumo {
+  id: number;
+  fecha: string;
+  insumoId: number;
+  insumoNombre: string;
+  tipo: 'ENTRADA' | 'SALIDA';
+  cantidad: number;
+  stockResultante: number;
+  referencia: string;
+  motivo?: string;
+}
+
+export interface ResumenInventario {
+  insumos: number;
+  bajoStock: number;
+  agotados: number;
+  valorTotal: number;
+}
+
+export const CATEGORIAS_INSUMO: { valor: CategoriaInsumo; texto: string; icono: string }[] = [
+  { valor: 'MINIBAR', texto: 'Minibar', icono: 'bottle' },
+  { valor: 'AMENITIES', texto: 'Amenities', icono: 'sparkles' },
+  { valor: 'LIMPIEZA', texto: 'Limpieza', icono: 'shirt' },
+  { valor: 'ALIMENTOS', texto: 'Alimentos', icono: 'coffee' }
 ];
