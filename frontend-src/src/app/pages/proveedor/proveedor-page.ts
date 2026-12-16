@@ -58,7 +58,7 @@ export class ProveedorPage implements OnInit {
   }
 
   eliminar(item: Proveedor): void {
-    if (!item.id || !confirm(`Â¿Eliminar "${item.razonSocial}"?`)) {
+    if (!item.id || !confirm(`¿Eliminar "${item.razonSocial}"?`)) {
       return;
     }
     this.service.eliminar(item.id).subscribe({

@@ -22,13 +22,13 @@ function mensaje(error: HttpErrorResponse): string {
   }
   switch (error.status) {
     case 0:
-      return 'Sin conexiÃ³n con el Gateway o bloqueado por CORS';
+      return 'Sin conexión con el Gateway o bloqueado por CORS';
     case 400:
-      return 'Datos invÃ¡lidos';
+      return 'Datos inválidos';
     case 404:
       return 'Registro no encontrado';
     case 409:
-      return 'No se puede completar la operaciÃ³n';
+      return 'No se puede completar la operación';
     case 503:
       return 'Servicio no disponible, intente en unos segundos';
     default:

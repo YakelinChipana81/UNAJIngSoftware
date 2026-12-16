@@ -88,14 +88,17 @@ Todos los servicios responden `{"mensaje": "..."}` y el `errorInterceptor` de An
    PostgreSQL y MySQL → ms-config-server → ms-eureka-server → catálogo, cliente-proveedor, caja,
    inventario, compras, ventas → ms-gateway-server.
 4. Verificar en http://localhost:8761 que aparecen los 7 servicios.
-5. **Frontend** (Node 22.12+ y `npm install -g @angular/cli@22`):
+5. **Frontend** (`ms-frontend`, Angular 22; requiere Node 22.12+ y `npm install -g @angular/cli@22`):
    ```powershell
-   powershell -ExecutionPolicy Bypass -File .\frontend-src\crear-frontend.ps1
    cd ms-frontend
+   npm install      # solo la primera vez (node_modules no se sube a GitHub)
    ng serve -o
    ```
-   El script hace `ng new ms-frontend --style=css --routing --ssr=false` (Guía 4) y copia el
-   código de `frontend-src/src`.
+   Se creó con `ng new ms-frontend --style=css --routing --ssr=false` (Guía 4).
+   `frontend-src/` guarda una copia del código y el script `crear-frontend.ps1` para recrearlo.
+
+> Si justo después de levantar todo una compra responde «servicio no disponible», espere ~30 s:
+> es el tiempo de registro en Eureka más la caché del LoadBalancer y el Circuit Breaker (Guía 3).
 
 Swagger de cada servicio: `http://localhost:<puerto>/doc/swagger-ui.html`.
 

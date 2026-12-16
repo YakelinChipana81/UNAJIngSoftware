@@ -1,7 +1,7 @@
 <section class="card">
   <div class="titulo-fila">
     <h2>Nueva compra</h2>
-    <span class="chip">Saldo en caja: S/ {{ saldo() ? (saldo()!.saldo | number: '1.2-2') : 'â€”' }}</span>
+    <span class="chip">Saldo en caja: S/ {{ saldo() ? (saldo()!.saldo | number: '1.2-2') : '—' }}</span>
   </div>
 
   <form [formGroup]="cabecera" class="form">
@@ -10,7 +10,7 @@
       <select formControlName="proveedorId">
         <option [ngValue]="0" disabled>Seleccione</option>
         @for (p of proveedores(); track p.id) {
-          <option [ngValue]="p.id">{{ p.razonSocial }} â€” RUC {{ p.ruc }}</option>
+          <option [ngValue]="p.id">{{ p.razonSocial }} — RUC {{ p.ruc }}</option>
         }
       </select>
     </label>
@@ -71,7 +71,7 @@
   <h2>Compras registradas</h2>
   <table>
     <thead>
-      <tr><th>NÂ°</th><th>Fecha</th><th>Proveedor</th><th class="num">Total</th><th></th></tr>
+      <tr><th>N°</th><th>Fecha</th><th>Proveedor</th><th class="num">Total</th><th></th></tr>
     </thead>
     <tbody>
       @for (c of compras(); track c.id) {
@@ -86,7 +86,7 @@
           <tr class="detalle">
             <td colspan="5">
               @for (d of c.detalles; track d.id) {
-                <div>{{ d.cantidad }} Ã— {{ d.productoNombre }} a S/ {{ d.precioUnitario | number: '1.2-2' }} = S/ {{ d.subtotal | number: '1.2-2' }}</div>
+                <div>{{ d.cantidad }} × {{ d.productoNombre }} a S/ {{ d.precioUnitario | number: '1.2-2' }} = S/ {{ d.subtotal | number: '1.2-2' }}</div>
               }
             </td>
           </tr>

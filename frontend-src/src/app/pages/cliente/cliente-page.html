@@ -10,11 +10,11 @@
       <input formControlName="nombre" placeholder="Ej. Juan Quispe">
     </label>
     <label>
-      TelÃ©fono
+      Teléfono
       <input formControlName="telefono" placeholder="">
     </label>
     <label>
-      DirecciÃ³n
+      Dirección
       <input formControlName="direccion" placeholder="">
     </label>
     @if (form.touched && form.invalid) {
@@ -33,7 +33,7 @@
   <h2>Clientes</h2>
   <table>
     <thead>
-      <tr><th>ID</th><th>DNI / RUC</th><th>Nombre</th><th>TelÃ©fono</th><th>DirecciÃ³n</th><th></th></tr>
+      <tr><th>ID</th><th>DNI / RUC</th><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th></th></tr>
     </thead>
     <tbody>
       @for (x of items(); track x.id) {

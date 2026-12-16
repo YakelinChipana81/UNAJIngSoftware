@@ -58,7 +58,7 @@ export class ClientePage implements OnInit {
   }
 
   eliminar(item: Cliente): void {
-    if (!item.id || !confirm(`Â¿Eliminar "${item.nombre}"?`)) {
+    if (!item.id || !confirm(`¿Eliminar "${item.nombre}"?`)) {
       return;
     }
     this.service.eliminar(item.id).subscribe({

@@ -1,0 +1,42 @@
+<section class="card">
+  <h2>Stock actual</h2>
+  <p class="nota">El stock sube con cada compra y baja con cada venta.</p>
+  <table>
+    <thead>
+      <tr><th>Producto</th><th class="num">Cantidad</th></tr>
+    </thead>
+    <tbody>
+      @for (s of stock(); track s.productoId) {
+        <tr [class.alerta]="s.cantidad <= 5">
+          <td>{{ s.productoNombre }}</td>
+          <td class="num">{{ s.cantidad }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="2">Aún no hay stock: registre una compra</td></tr>
+      }
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Kárdex (movimientos)</h2>
+  <table>
+    <thead>
+      <tr><th>Fecha</th><th>Referencia</th><th>Producto</th><th>Tipo</th><th class="num">Cantidad</th><th class="num">Stock</th></tr>
+    </thead>
+    <tbody>
+      @for (m of movimientos(); track m.id) {
+        <tr>
+          <td>{{ m.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ m.referencia }}</td>
+          <td>{{ m.productoNombre }}</td>
+          <td><span class="chip" [class.entrada]="m.tipo === 'ENTRADA'" [class.salida]="m.tipo === 'SALIDA'">{{ m.tipo }}</span></td>
+          <td class="num">{{ m.tipo === 'ENTRADA' ? '+' : '−' }}{{ m.cantidad }}</td>
+          <td class="num">{{ m.stockResultante }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">Sin movimientos</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

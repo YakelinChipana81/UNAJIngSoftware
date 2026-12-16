@@ -90,7 +90,7 @@ export class CompraPage implements OnInit {
       }))
     }).subscribe({
       next: c => {
-        this.notificacion.exito(`Compra NÂ° ${c.id} registrada: saliÃ³ S/ ${c.total?.toFixed(2)} de caja y subiÃ³ el stock`);
+        this.notificacion.exito(`Compra N° ${c.id} registrada: salió S/ ${c.total?.toFixed(2)} de caja y subió el stock`);
         this.lineas.set([]);
         this.cabecera.reset();
         this.listar();

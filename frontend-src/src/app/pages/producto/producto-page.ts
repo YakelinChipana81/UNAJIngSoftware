@@ -71,7 +71,7 @@ export class ProductoPage implements OnInit {
   }
 
   eliminar(producto: Producto): void {
-    if (!producto.id || !confirm(`Â¿Eliminar el producto "${producto.nombre}"?`)) {
+    if (!producto.id || !confirm(`¿Eliminar el producto "${producto.nombre}"?`)) {
       return;
     }
     this.service.eliminar(producto.id).subscribe({

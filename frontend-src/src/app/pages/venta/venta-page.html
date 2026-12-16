@@ -7,7 +7,7 @@
       <select formControlName="clienteId">
         <option [ngValue]="0" disabled>Seleccione</option>
         @for (c of clientes(); track c.id) {
-          <option [ngValue]="c.id">{{ c.nombre }} â€” {{ c.documento }}</option>
+          <option [ngValue]="c.id">{{ c.nombre }} — {{ c.documento }}</option>
         }
       </select>
     </label>
@@ -19,7 +19,7 @@
       <select formControlName="productoId">
         <option [ngValue]="0" disabled>Seleccione</option>
         @for (p of productos(); track p.id) {
-          <option [ngValue]="p.id">{{ p.nombre }} â€” S/ {{ p.precioVenta | number: '1.2-2' }} (stock {{ disponible(p.id) }})</option>
+          <option [ngValue]="p.id">{{ p.nombre }} — S/ {{ p.precioVenta | number: '1.2-2' }} (stock {{ disponible(p.id) }})</option>
         }
       </select>
     </label>
@@ -64,7 +64,7 @@
   <h2>Ventas registradas</h2>
   <table>
     <thead>
-      <tr><th>NÂ°</th><th>Fecha</th><th>Cliente</th><th class="num">Total</th><th></th></tr>
+      <tr><th>N°</th><th>Fecha</th><th>Cliente</th><th class="num">Total</th><th></th></tr>
     </thead>
     <tbody>
       @for (v of ventas(); track v.id) {
@@ -79,7 +79,7 @@
           <tr class="detalle">
             <td colspan="5">
               @for (d of v.detalles; track d.id) {
-                <div>{{ d.cantidad }} Ã— {{ d.productoNombre }} a S/ {{ d.precioUnitario | number: '1.2-2' }} = S/ {{ d.subtotal | number: '1.2-2' }}</div>
+                <div>{{ d.cantidad }} × {{ d.productoNombre }} a S/ {{ d.precioUnitario | number: '1.2-2' }} = S/ {{ d.subtotal | number: '1.2-2' }}</div>
               }
             </td>
           </tr>

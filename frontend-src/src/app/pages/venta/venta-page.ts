@@ -108,7 +108,7 @@ export class VentaPage implements OnInit {
       detalles: this.lineas().map(l => ({ productoId: l.productoId, cantidad: l.cantidad }))
     }).subscribe({
       next: v => {
-        this.notificacion.exito(`Venta NÂ° ${v.id} registrada: entrÃ³ S/ ${v.total?.toFixed(2)} a caja y bajÃ³ el stock`);
+        this.notificacion.exito(`Venta N° ${v.id} registrada: entró S/ ${v.total?.toFixed(2)} a caja y bajó el stock`);
         this.lineas.set([]);
         this.cabecera.reset();
         this.listar();

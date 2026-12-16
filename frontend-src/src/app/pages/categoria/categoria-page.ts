@@ -41,7 +41,7 @@ export class CategoriaPage implements OnInit {
     const peticion = id ? this.service.actualizar(id, item) : this.service.guardar(item);
     peticion.subscribe({
       next: () => {
-        this.notificacion.exito(id ? 'CategorÃ­a actualizada' : 'CategorÃ­a registrada');
+        this.notificacion.exito(id ? 'Categoría actualizada' : 'Categoría registrada');
         this.cancelar();
         this.listar();
       },
@@ -55,12 +55,12 @@ export class CategoriaPage implements OnInit {
   }
 
   eliminar(item: Categoria): void {
-    if (!item.id || !confirm(`Â¿Eliminar "${item.nombre}"?`)) {
+    if (!item.id || !confirm(`¿Eliminar "${item.nombre}"?`)) {
       return;
     }
     this.service.eliminar(item.id).subscribe({
       next: () => {
-        this.notificacion.exito('CategorÃ­a eliminada');
+        this.notificacion.exito('Categoría eliminada');
         this.listar();
       },
       error: () => {}

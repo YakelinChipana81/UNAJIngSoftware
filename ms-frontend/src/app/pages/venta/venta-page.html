@@ -1,0 +1,92 @@
+<section class="card">
+  <h2>Nueva venta</h2>
+
+  <form [formGroup]="cabecera" class="form">
+    <label>
+      Cliente
+      <select formControlName="clienteId">
+        <option [ngValue]="0" disabled>Seleccione</option>
+        @for (c of clientes(); track c.id) {
+          <option [ngValue]="c.id">{{ c.nombre }} — {{ c.documento }}</option>
+        }
+      </select>
+    </label>
+  </form>
+
+  <form [formGroup]="item" (ngSubmit)="agregar()" class="form linea">
+    <label>
+      Producto
+      <select formControlName="productoId">
+        <option [ngValue]="0" disabled>Seleccione</option>
+        @for (p of productos(); track p.id) {
+          <option [ngValue]="p.id">{{ p.nombre }} — S/ {{ p.precioVenta | number: '1.2-2' }} (stock {{ disponible(p.id) }})</option>
+        }
+      </select>
+    </label>
+    <label>
+      Cantidad
+      <input type="number" min="1" formControlName="cantidad">
+    </label>
+    <button type="submit">Agregar</button>
+  </form>
+  @if (item.touched && item.invalid) {
+    <small class="error">Elija un producto y una cantidad mayor a 0</small>
+  }
+
+  <table>
+    <thead>
+      <tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Precio</th><th class="num">Subtotal</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (l of lineas(); track $index) {
+        <tr>
+          <td>{{ l.productoNombre }}</td>
+          <td class="num">{{ l.cantidad }}</td>
+          <td class="num">{{ l.precioUnitario | number: '1.2-2' }}</td>
+          <td class="num">{{ l.cantidad * l.precioUnitario | number: '1.2-2' }}</td>
+          <td><button class="peligro" (click)="quitar($index)">Quitar</button></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5">Agregue productos a la venta</td></tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3">Total</td><td class="num">S/ {{ total() | number: '1.2-2' }}</td><td></td></tr>
+    </tfoot>
+  </table>
+
+  <div class="acciones derecha">
+    <button (click)="registrar()" [disabled]="lineas().length === 0">Registrar venta</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Ventas registradas</h2>
+  <table>
+    <thead>
+      <tr><th>N°</th><th>Fecha</th><th>Cliente</th><th class="num">Total</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (v of ventas(); track v.id) {
+        <tr>
+          <td>{{ v.id }}</td>
+          <td>{{ v.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ v.clienteNombre }}</td>
+          <td class="num">S/ {{ v.total | number: '1.2-2' }}</td>
+          <td><button class="secundario" (click)="alternar(v.id)">{{ abierta() === v.id ? 'Ocultar' : 'Detalle' }}</button></td>
+        </tr>
+        @if (abierta() === v.id) {
+          <tr class="detalle">
+            <td colspan="5">
+              @for (d of v.detalles; track d.id) {
+                <div>{{ d.cantidad }} × {{ d.productoNombre }} a S/ {{ d.precioUnitario | number: '1.2-2' }} = S/ {{ d.subtotal | number: '1.2-2' }}</div>
+              }
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="5">No hay ventas registradas</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

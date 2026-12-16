@@ -1,15 +1,15 @@
 <section class="tarjetas">
   <div class="tarjeta">
     <span>Ingresos</span>
-    <strong class="verde">S/ {{ saldo() ? (saldo()!.ingresos | number: '1.2-2') : 'â€”' }}</strong>
+    <strong class="verde">S/ {{ saldo() ? (saldo()!.ingresos | number: '1.2-2') : '—' }}</strong>
   </div>
   <div class="tarjeta">
     <span>Egresos</span>
-    <strong class="rojo">S/ {{ saldo() ? (saldo()!.egresos | number: '1.2-2') : 'â€”' }}</strong>
+    <strong class="rojo">S/ {{ saldo() ? (saldo()!.egresos | number: '1.2-2') : '—' }}</strong>
   </div>
   <div class="tarjeta">
     <span>Saldo</span>
-    <strong>S/ {{ saldo() ? (saldo()!.saldo | number: '1.2-2') : 'â€”' }}</strong>
+    <strong>S/ {{ saldo() ? (saldo()!.saldo | number: '1.2-2') : '—' }}</strong>
   </div>
 </section>
 
@@ -52,7 +52,7 @@
           <td><span class="chip" [class.entrada]="m.tipo === 'INGRESO'" [class.salida]="m.tipo === 'EGRESO'">{{ m.tipo }}</span></td>
           <td>{{ m.concepto }}</td>
           <td>{{ m.referencia }}</td>
-          <td class="num">{{ m.tipo === 'INGRESO' ? '+' : 'âˆ’' }} {{ m.monto | number: '1.2-2' }}</td>
+          <td class="num">{{ m.tipo === 'INGRESO' ? '+' : '−' }} {{ m.monto | number: '1.2-2' }}</td>
         </tr>
       } @empty {
         <tr><td colspan="5">Sin movimientos</td></tr>

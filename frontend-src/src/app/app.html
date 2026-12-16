@@ -1,9 +1,9 @@
 <header class="barra">
-  <a class="marca" routerLink="/inicio">Bodega Â· Microservicios</a>
+  <a class="marca" routerLink="/inicio">Bodega · Microservicios</a>
   <nav>
     <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
     <span class="grupo">Maestros</span>
-    <a routerLink="/categorias" routerLinkActive="activo">CategorÃ­as</a>
+    <a routerLink="/categorias" routerLinkActive="activo">Categorías</a>
     <a routerLink="/productos" routerLinkActive="activo">Productos</a>
     <a routerLink="/clientes" routerLinkActive="activo">Clientes</a>
     <a routerLink="/proveedores" routerLinkActive="activo">Proveedores</a>
@@ -17,7 +17,7 @@
 </header>
 
 @if (loading.cargando()) {
-  <div class="cargando">Cargandoâ€¦</div>
+  <div class="cargando">Cargando…</div>
 }
 
 @if (notificacion.actual(); as n) {

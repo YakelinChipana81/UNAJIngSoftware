@@ -1,0 +1,31 @@
+<header class="barra">
+  <a class="marca" routerLink="/inicio">Bodega · Microservicios</a>
+  <nav>
+    <a routerLink="/inicio" routerLinkActive="activo">Inicio</a>
+    <span class="grupo">Maestros</span>
+    <a routerLink="/categorias" routerLinkActive="activo">Categorías</a>
+    <a routerLink="/productos" routerLinkActive="activo">Productos</a>
+    <a routerLink="/clientes" routerLinkActive="activo">Clientes</a>
+    <a routerLink="/proveedores" routerLinkActive="activo">Proveedores</a>
+    <span class="grupo">Transacciones</span>
+    <a routerLink="/compras" routerLinkActive="activo">Compras</a>
+    <a routerLink="/ventas" routerLinkActive="activo">Ventas</a>
+    <span class="grupo">Control</span>
+    <a routerLink="/inventario" routerLinkActive="activo">Inventario</a>
+    <a routerLink="/caja" routerLinkActive="activo">Caja</a>
+  </nav>
+</header>
+
+@if (loading.cargando()) {
+  <div class="cargando">Cargando…</div>
+}
+
+@if (notificacion.actual(); as n) {
+  <div class="aviso" [class.error]="n.tipo === 'error'" (click)="notificacion.cerrar()">
+    {{ n.mensaje }}
+  </div>
+}
+
+<main class="contenido">
+  <router-outlet />
+</main>

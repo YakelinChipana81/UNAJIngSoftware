@@ -6,15 +6,15 @@
       <input formControlName="ruc" placeholder="Ej. 20123456789">
     </label>
     <label>
-      RazÃ³n social
+      Razón social
       <input formControlName="razonSocial" placeholder="Ej. Distribuidora Puno SAC">
     </label>
     <label>
-      TelÃ©fono
+      Teléfono
       <input formControlName="telefono" placeholder="">
     </label>
     <label>
-      DirecciÃ³n
+      Dirección
       <input formControlName="direccion" placeholder="">
     </label>
     @if (form.touched && form.invalid) {
@@ -33,7 +33,7 @@
   <h2>Proveedores</h2>
   <table>
     <thead>
-      <tr><th>ID</th><th>RUC</th><th>RazÃ³n social</th><th>TelÃ©fono</th><th>DirecciÃ³n</th><th></th></tr>
+      <tr><th>ID</th><th>RUC</th><th>Razón social</th><th>Teléfono</th><th>Dirección</th><th></th></tr>
     </thead>
     <tbody>
       @for (x of items(); track x.id) {
