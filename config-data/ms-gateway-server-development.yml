@@ -64,3 +64,24 @@ spring:
               uri: lb://ms-inventario-service
               predicates:
                 - Path=/inventario/**
+            # ---------------- App Hotel Titicaca ----------------
+            - id: ms-habitacion-service
+              uri: lb://ms-habitacion-service
+              predicates:
+                - Path=/habitacion/**,/tipo-habitacion/**
+            - id: ms-huesped-service
+              uri: lb://ms-huesped-service
+              predicates:
+                - Path=/huesped/**
+            - id: ms-reserva-service
+              uri: lb://ms-reserva-service
+              predicates:
+                - Path=/reserva/**
+            - id: ms-consumo-service
+              uri: lb://ms-consumo-service
+              predicates:
+                - Path=/consumo/**,/servicio/**
+            - id: ms-pago-service
+              uri: lb://ms-pago-service
+              predicates:
+                - Path=/pago/**
