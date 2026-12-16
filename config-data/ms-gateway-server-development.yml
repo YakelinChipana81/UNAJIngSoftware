@@ -1,0 +1,66 @@
+server:
+  port: 8080
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    hostname: localhost
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - http://localhost:4200
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - Content-Type
+                  - Authorization
+                  - X-Request-Id
+                  - X-Client
+                exposedHeaders:
+                  - X-Gateway
+                allowCredentials: true
+                maxAge: 3600
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+            - AddResponseHeader=X-Gateway, ms-gateway-server
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          routes:
+            - id: ms-catalogo-service
+              uri: lb://ms-catalogo-service
+              predicates:
+                - Path=/categoria/**,/producto/**
+            - id: ms-cliente-proveedor-service
+              uri: lb://ms-cliente-proveedor-service
+              predicates:
+                - Path=/cliente/**,/proveedor/**
+            - id: ms-compras-service
+              uri: lb://ms-compras-service
+              predicates:
+                - Path=/compra/**
+            - id: ms-ventas-service
+              uri: lb://ms-ventas-service
+              predicates:
+                - Path=/venta/**
+            - id: ms-caja-service
+              uri: lb://ms-caja-service
+              predicates:
+                - Path=/caja/**
+            - id: ms-inventario-service
+              uri: lb://ms-inventario-service
+              predicates:
+                - Path=/inventario/**

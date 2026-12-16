@@ -1,0 +1,56 @@
+<section class="card">
+  <h2>{{ editandoId() ? 'Editar proveedor' : 'Nuevo proveedor' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="guardar()" class="form columnas">
+    <label>
+      RUC
+      <input formControlName="ruc" placeholder="Ej. 20123456789">
+    </label>
+    <label>
+      RazÃ³n social
+      <input formControlName="razonSocial" placeholder="Ej. Distribuidora Puno SAC">
+    </label>
+    <label>
+      TelÃ©fono
+      <input formControlName="telefono" placeholder="">
+    </label>
+    <label>
+      DirecciÃ³n
+      <input formControlName="direccion" placeholder="">
+    </label>
+    @if (form.touched && form.invalid) {
+      <small class="error completo">Complete los campos obligatorios</small>
+    }
+    <div class="acciones completo">
+      <button type="submit">{{ editandoId() ? 'Actualizar' : 'Guardar' }}</button>
+      @if (editandoId()) {
+        <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+      }
+    </div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Proveedores</h2>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>RUC</th><th>RazÃ³n social</th><th>TelÃ©fono</th><th>DirecciÃ³n</th><th></th></tr>
+    </thead>
+    <tbody>
+      @for (x of items(); track x.id) {
+        <tr>
+          <td>{{ x.id }}</td>
+          <td>{{ x.ruc }}</td>
+          <td>{{ x.razonSocial }}</td>
+          <td>{{ x.telefono }}</td>
+          <td>{{ x.direccion }}</td>
+          <td class="acciones">
+            <button class="secundario" (click)="editar(x)">Editar</button>
+            <button class="peligro" (click)="eliminar(x)">Eliminar</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6">No hay registros</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

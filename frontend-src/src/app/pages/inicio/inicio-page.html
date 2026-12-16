@@ -1,0 +1,29 @@
+<section class="tarjetas">
+  <div class="tarjeta">
+    <span>Saldo en caja</span>
+    <strong>S/ {{ saldo() ? (saldo()!.saldo | number: '1.2-2') : 'â€”' }}</strong>
+  </div>
+  <div class="tarjeta">
+    <span>Productos</span>
+    <strong>{{ totalProductos() ?? 'â€”' }}</strong>
+  </div>
+  <div class="tarjeta">
+    <span>Compras</span>
+    <strong>{{ totalCompras() ?? 'â€”' }}</strong>
+  </div>
+  <div class="tarjeta">
+    <span>Ventas</span>
+    <strong>{{ totalVentas() ?? 'â€”' }}</strong>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Â¿CÃ³mo se usa?</h2>
+  <ol class="pasos">
+    <li>Registre <a routerLink="/categorias">categorÃ­as</a> y <a routerLink="/productos">productos</a> (catÃ¡logo).</li>
+    <li>Registre <a routerLink="/proveedores">proveedores</a> y <a routerLink="/clientes">clientes</a>.</li>
+    <li>Abra la <a routerLink="/caja">caja</a> con un ingreso inicial (sin dinero no se puede comprar).</li>
+    <li><a routerLink="/compras">Compra</a>: valida proveedor y productos, sale dinero de caja y sube el stock.</li>
+    <li><a routerLink="/ventas">Venta</a>: valida cliente, precio y stock, baja el stock y entra dinero a caja.</li>
+  </ol>
+</section>
